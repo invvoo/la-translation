@@ -25,7 +25,7 @@ export function AssignReviewerButton({ jobId, translation_employees, currentRevi
   async function assign(reviewerId: string | null) {
     setLoading(true)
     setOpen(false)
-    const res = await fetch(`/api/admin/translation_jobs/${jobId}/assign-reviewer`, {
+    const res = await fetch(`/api/admin/jobs/${jobId}/assign-reviewer`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ reviewerId }),

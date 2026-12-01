@@ -54,9 +54,9 @@ export async function POST(_req: NextRequest, { params }: Props) {
       wordCount: job.word_count ?? undefined,
       deadlineAt: job.deadline_at ?? undefined,
       invoiceNumber: job.invoice_number ?? job.po_number ?? undefined,
-      jobPortalUrl: `${baseUrl}/vendor/translation_jobs/${jobId}`,
-      originalDocUrl: `${baseUrl}/api/admin/translation_jobs/${jobId}/document`,
-      aiDraftUrl: job.ai_draft_path ? `${baseUrl}/api/admin/translation_jobs/${jobId}/document?type=draft` : undefined,
+      jobPortalUrl: `${baseUrl}/vendor/jobs/${jobId}`,
+      originalDocUrl: `${baseUrl}/api/admin/jobs/${jobId}/document`,
+      aiDraftUrl: job.ai_draft_path ? `${baseUrl}/api/admin/jobs/${jobId}/document?type=draft` : undefined,
       acceptanceUrl,
     }))
 

@@ -54,7 +54,7 @@ export default function TranslatorDetailPage() {
   async function saveEditing() {
     setSaving(true)
     const pairs = editPairs.filter((p) => p.source && p.target).map((p) => `${p.source}→${p.target}`)
-    await fetch(`/api/admin/translation_translators/${translatorId}`, {
+    await fetch(`/api/admin/translators/${translatorId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -73,7 +73,7 @@ export default function TranslatorDetailPage() {
   }
 
   async function toggleActive() {
-    await fetch(`/api/admin/translation_translators/${translatorId}`, {
+    await fetch(`/api/admin/translators/${translatorId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ is_active: !translator.is_active }),
@@ -83,7 +83,7 @@ export default function TranslatorDetailPage() {
 
   async function handleConnect() {
     setOnboarding(true)
-    const res = await fetch(`/api/admin/translation_translators/${translatorId}/connect`, { method: 'POST' })
+    const res = await fetch(`/api/admin/translators/${translatorId}/connect`, { method: 'POST' })
     const data = await res.json()
     if (data.onboardingUrl) window.open(data.onboardingUrl, '_blank')
     else alert('Failed to create onboarding link.')
@@ -95,7 +95,7 @@ export default function TranslatorDetailPage() {
   return (
     <div className="p-8 max-w-3xl">
       <div className="flex items-center gap-3 mb-6">
-        <Link href="/admin/translation_translators" className="text-gray-400 hover:text-gray-600">
+        <Link href="/admin/translators" className="text-gray-400 hover:text-gray-600">
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <h1 className="text-xl font-bold text-[#1a1a2e]">{translator.full_name}</h1>
@@ -240,7 +240,7 @@ export default function TranslatorDetailPage() {
           </div>
           <div className="divide-y divide-gray-50">
             {translation_jobs.map((j: any) => (
-              <Link key={j.id} href={`/admin/translation_jobs/${j.id}`} className="flex items-center gap-4 px-6 py-3 hover:bg-gray-50 text-sm">
+              <Link key={j.id} href={`/admin/jobs/${j.id}`} className="flex items-center gap-4 px-6 py-3 hover:bg-gray-50 text-sm">
                 <span className="text-gray-500">{j.invoice_number ?? j.id.slice(0, 8)}</span>
                 <span className="flex-1 font-medium">{(j.translation_clients as any)?.contact_name}</span>
                 <span className="capitalize text-gray-500">{j.job_type.replace('_', ' ')}</span>

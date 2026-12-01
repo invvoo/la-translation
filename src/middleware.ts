@@ -46,7 +46,7 @@ export async function middleware(request: NextRequest) {
   }
   if (pathname === '/client/login' && user) {
     const url = request.nextUrl.clone()
-    url.pathname = '/client/translation_jobs'
+    url.pathname = '/client/jobs'
     return NextResponse.redirect(url)
   }
 
@@ -65,7 +65,7 @@ export async function middleware(request: NextRequest) {
   }
   if (pathname === '/vendor/login' && user) {
     const url = request.nextUrl.clone()
-    url.pathname = '/vendor/translation_jobs'
+    url.pathname = '/vendor/jobs'
     return NextResponse.redirect(url)
   }
 

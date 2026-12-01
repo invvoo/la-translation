@@ -42,7 +42,7 @@ export default function ClientJobsPage() {
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user?.email) setUserEmail(user.email)
     })
-    fetch('/api/client/translation_jobs')
+    fetch('/api/client/jobs')
       .then((r) => r.json())
       .then((d) => setJobs(d.translation_jobs ?? []))
       .finally(() => setLoading(false))
@@ -110,7 +110,7 @@ export default function ClientJobsPage() {
             const date = new Date(job.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
             return (
-              <Link key={job.id} href={`/client/translation_jobs/${job.id}`}
+              <Link key={job.id} href={`/client/jobs/${job.id}`}
                 className={`block rounded-xl border p-6 hover:shadow-sm transition-all group ${job.status === 'quote_sent' ? 'bg-blue-50 border-blue-200 hover:border-blue-300' : 'bg-white border-gray-200 hover:border-gray-300'}`}>
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex items-center gap-2">

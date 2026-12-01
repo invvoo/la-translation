@@ -39,8 +39,8 @@ export async function POST(_req: NextRequest, { params }: Props) {
 
   const link = await getStripe().accountLinks.create({
     account: accountId,
-    refresh_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin/translation_translators/${translatorId}`,
-    return_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin/translation_translators/${translatorId}`,
+    refresh_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin/translators/${translatorId}`,
+    return_url: `${process.env.NEXT_PUBLIC_SITE_URL}/admin/translators/${translatorId}`,
     type: 'account_onboarding',
   })
 

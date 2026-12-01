@@ -165,7 +165,7 @@ export default function VendorProfilePage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-100 sticky top-0 z-10">
         <div className="max-w-2xl mx-auto px-4 py-4 flex items-center gap-3">
-          <Link href="/vendor/translation_jobs" className="text-gray-400 hover:text-gray-600">
+          <Link href="/vendor/jobs" className="text-gray-400 hover:text-gray-600">
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <span className="font-semibold text-[#1a1a2e]">My Profile</span>

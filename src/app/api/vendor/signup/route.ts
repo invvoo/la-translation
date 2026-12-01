@@ -154,7 +154,7 @@ async function notifyAdminNewVendorApplication(params: {
   ].filter(Boolean).join('\n')
 
   const adminUrl = process.env.NEXT_PUBLIC_APP_URL ?? ''
-  const link = adminUrl ? `${adminUrl}/admin/translation_translators` : ''
+  const link = adminUrl ? `${adminUrl}/admin/translators` : ''
 
   await getResend().emails.send({
     from: FROM_EMAIL,

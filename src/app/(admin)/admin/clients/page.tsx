@@ -34,7 +34,7 @@ export default async function ClientsPage() {
                 <td className="px-4 py-3 text-gray-500">{c.company_name ?? '—'}</td>
                 <td className="px-4 py-3 text-right text-gray-400">{formatDate(c.created_at)}</td>
                 <td className="px-4 py-3 text-right">
-                  <Link href={`/admin/translation_clients/${c.id}`} className="text-xs text-blue-600 hover:underline">Jobs</Link>
+                  <Link href={`/admin/clients/${c.id}`} className="text-xs text-blue-600 hover:underline">Jobs</Link>
                 </td>
               </tr>
             ))}

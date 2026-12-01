@@ -26,15 +26,15 @@ function getNextStep(job: any): NextStep | null {
   const s = job.status
   const isTranslation = job.job_type === 'translation'
 
-  if (s === 'draft') return { label: 'Send Quote →', href: `/admin/translation_jobs/${id}/quote`, style: 'text-amber-700 bg-amber-50 border-amber-200 hover:bg-amber-100' }
-  if (s === 'quote_sent') return { label: 'Resend Quote →', href: `/admin/translation_jobs/${id}/quote`, style: 'text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100' }
-  if (s === 'quote_accepted') return { label: 'Awaiting payment', href: `/admin/translation_jobs/${id}`, style: 'text-gray-500 bg-gray-50 border-gray-200' }
-  if ((s === 'paid' || s === 'ai_failed') && isTranslation) return { label: 'Assign →', href: `/admin/translation_jobs/${id}/assign`, style: 'text-[#1a1a2e] bg-blue-50 border-blue-200 hover:bg-blue-100 font-semibold' }
-  if (s === 'ai_review_pending') return { label: 'Assign Reviewer →', href: `/admin/translation_jobs/${id}/assign`, style: 'text-purple-700 bg-purple-50 border-purple-200 hover:bg-purple-100' }
-  if (s === 'in_progress' && job.translated_doc_path) return { label: 'Review Submission →', href: `/admin/translation_jobs/${id}/review`, style: 'text-green-700 bg-green-50 border-green-200 hover:bg-green-100 font-semibold' }
-  if (s === 'assigned' && job.translated_doc_path) return { label: 'Review Submission →', href: `/admin/translation_jobs/${id}/review`, style: 'text-green-700 bg-green-50 border-green-200 hover:bg-green-100 font-semibold' }
-  if (s === 'confirmed') return { label: 'Assign →', href: `/admin/translation_jobs/${id}/assign`, style: 'text-[#1a1a2e] bg-blue-50 border-blue-200 hover:bg-blue-100 font-semibold' }
-  if (s === 'delivered' || s === 'complete') return { label: 'View →', href: `/admin/translation_jobs/${id}`, style: 'text-green-700 bg-green-50 border-green-200 hover:bg-green-100' }
+  if (s === 'draft') return { label: 'Send Quote →', href: `/admin/jobs/${id}/quote`, style: 'text-amber-700 bg-amber-50 border-amber-200 hover:bg-amber-100' }
+  if (s === 'quote_sent') return { label: 'Resend Quote →', href: `/admin/jobs/${id}/quote`, style: 'text-blue-700 bg-blue-50 border-blue-200 hover:bg-blue-100' }
+  if (s === 'quote_accepted') return { label: 'Awaiting payment', href: `/admin/jobs/${id}`, style: 'text-gray-500 bg-gray-50 border-gray-200' }
+  if ((s === 'paid' || s === 'ai_failed') && isTranslation) return { label: 'Assign →', href: `/admin/jobs/${id}/assign`, style: 'text-[#1a1a2e] bg-blue-50 border-blue-200 hover:bg-blue-100 font-semibold' }
+  if (s === 'ai_review_pending') return { label: 'Assign Reviewer →', href: `/admin/jobs/${id}/assign`, style: 'text-purple-700 bg-purple-50 border-purple-200 hover:bg-purple-100' }
+  if (s === 'in_progress' && job.translated_doc_path) return { label: 'Review Submission →', href: `/admin/jobs/${id}/review`, style: 'text-green-700 bg-green-50 border-green-200 hover:bg-green-100 font-semibold' }
+  if (s === 'assigned' && job.translated_doc_path) return { label: 'Review Submission →', href: `/admin/jobs/${id}/review`, style: 'text-green-700 bg-green-50 border-green-200 hover:bg-green-100 font-semibold' }
+  if (s === 'confirmed') return { label: 'Assign →', href: `/admin/jobs/${id}/assign`, style: 'text-[#1a1a2e] bg-blue-50 border-blue-200 hover:bg-blue-100 font-semibold' }
+  if (s === 'delivered' || s === 'complete') return { label: 'View →', href: `/admin/jobs/${id}`, style: 'text-green-700 bg-green-50 border-green-200 hover:bg-green-100' }
   return null
 }
 
@@ -75,14 +75,14 @@ export default async function JobsPage({ searchParams }: Props) {
     : (translation_jobs ?? [])
 
   const filters = [
-    { label: 'Active', href: '/admin/translation_jobs', key: 'active' },
-    { label: 'Mine', href: '/admin/translation_jobs?mine=1', key: 'mine' },
-    { label: 'Translation', href: '/admin/translation_jobs?type=translation', key: 'translation' },
-    { label: 'Interpretation', href: '/admin/translation_jobs?type=interpretation', key: 'interpretation' },
-    { label: 'Equipment Rental', href: '/admin/translation_jobs?type=equipment_rental', key: 'equipment_rental' },
-    { label: 'Notary', href: '/admin/translation_jobs?type=notary', key: 'notary' },
-    { label: 'Transcription', href: '/admin/translation_jobs?type=transcription', key: 'transcription' },
-    { label: 'Archived', href: '/admin/translation_jobs?status=archived', key: 'archived' },
+    { label: 'Active', href: '/admin/jobs', key: 'active' },
+    { label: 'Mine', href: '/admin/jobs?mine=1', key: 'mine' },
+    { label: 'Translation', href: '/admin/jobs?type=translation', key: 'translation' },
+    { label: 'Interpretation', href: '/admin/jobs?type=interpretation', key: 'interpretation' },
+    { label: 'Equipment Rental', href: '/admin/jobs?type=equipment_rental', key: 'equipment_rental' },
+    { label: 'Notary', href: '/admin/jobs?type=notary', key: 'notary' },
+    { label: 'Transcription', href: '/admin/jobs?type=transcription', key: 'transcription' },
+    { label: 'Archived', href: '/admin/jobs?status=archived', key: 'archived' },
   ]
 
   return (
@@ -93,7 +93,7 @@ export default async function JobsPage({ searchParams }: Props) {
           <Suspense>
             <JobSearchInput />
           </Suspense>
-          <Link href="/admin/translation_jobs/new">
+          <Link href="/admin/jobs/new">
             <Button size="sm">
               <Plus className="h-4 w-4" />
               New Job
@@ -162,23 +162,23 @@ export default async function JobsPage({ searchParams }: Props) {
                   className={cn('hover:bg-gray-50 transition-colors group border-l-2', handlerColor ? handlerColor.row : 'border-l-transparent')}
                 >
                   <td className="p-0">
-                    <Link href={`/admin/translation_jobs/${job.id}`} className="flex flex-col px-4 py-3">
+                    <Link href={`/admin/jobs/${job.id}`} className="flex flex-col px-4 py-3">
                       <span className="font-medium text-gray-900">{job.translation_clients?.contact_name ?? '—'}</span>
                       <span className="text-xs text-gray-400">{job.translation_clients?.email}</span>
                     </Link>
                   </td>
                   <td className="p-0">
-                    <Link href={`/admin/translation_jobs/${job.id}`} className="flex items-center px-4 py-3 h-full text-gray-600">
+                    <Link href={`/admin/jobs/${job.id}`} className="flex items-center px-4 py-3 h-full text-gray-600">
                       {JOB_TYPES[job.job_type as keyof typeof JOB_TYPES]}
                     </Link>
                   </td>
                   <td className="p-0">
-                    <Link href={`/admin/translation_jobs/${job.id}`} className="flex items-center px-4 py-3 h-full text-gray-600">
+                    <Link href={`/admin/jobs/${job.id}`} className="flex items-center px-4 py-3 h-full text-gray-600">
                       {job.source_lang && job.target_lang ? `${job.source_lang} → ${job.target_lang}` : '—'}
                     </Link>
                   </td>
                   <td className="p-0">
-                    <Link href={`/admin/translation_jobs/${job.id}`} className="flex items-center px-4 py-3 h-full">
+                    <Link href={`/admin/jobs/${job.id}`} className="flex items-center px-4 py-3 h-full">
                       <Badge className={cn('text-xs', STATUS_COLORS[job.status] ?? 'bg-gray-100 text-gray-700')}>
                         {STATUS_LABELS[job.status] ?? job.status}
                       </Badge>
@@ -202,14 +202,14 @@ export default async function JobsPage({ searchParams }: Props) {
                     )}
                   </td>
                   <td className="p-0">
-                    <Link href={`/admin/translation_jobs/${job.id}`} className="flex items-center justify-end px-4 py-3 h-full text-gray-600">
+                    <Link href={`/admin/jobs/${job.id}`} className="flex items-center justify-end px-4 py-3 h-full text-gray-600">
                       {job.quote_adjusted_amount || job.quote_amount
                         ? formatCurrency(Number(job.quote_adjusted_amount ?? job.quote_amount))
                         : '—'}
                     </Link>
                   </td>
                   <td className="p-0">
-                    <Link href={`/admin/translation_jobs/${job.id}`} className="flex items-center justify-end px-4 py-3 h-full text-gray-400">
+                    <Link href={`/admin/jobs/${job.id}`} className="flex items-center justify-end px-4 py-3 h-full text-gray-400">
                       {formatDate(job.created_at)}
                     </Link>
                   </td>

@@ -179,7 +179,7 @@ export async function POST(req: NextRequest, { params }: Props) {
         adminEmail: 'info@latranslation.com',
         adminPhone: '(213) 385-7781',
         specialInstructions: (job as any).interpreter_notes ?? undefined,
-        jobPortalUrl: `${baseUrl}/vendor/translation_jobs/${jobId}`,
+        jobPortalUrl: `${baseUrl}/vendor/jobs/${jobId}`,
       }))
 
       // Build iCal attachment
@@ -188,7 +188,7 @@ export async function POST(req: NextRequest, { params }: Props) {
         icsContent = buildIcs({
           poNumber,
           summary: `Interpretation — ${langLabel}`,
-          description: `Client: ${client?.contact_name ?? 'TBD'}\nPO: ${poNumber}\nMode: ${(job as any).interpretation_mode ?? 'consecutive'}\nPortal: ${baseUrl}/vendor/translation_jobs/${jobId}`,
+          description: `Client: ${client?.contact_name ?? 'TBD'}\nPO: ${poNumber}\nMode: ${(job as any).interpretation_mode ?? 'consecutive'}\nPortal: ${baseUrl}/vendor/jobs/${jobId}`,
           location: (job as any).location_details ?? undefined,
           startAt: scheduledAt,
           endAt,
@@ -230,9 +230,9 @@ export async function POST(req: NextRequest, { params }: Props) {
         wordCount: (job as any).word_count ?? undefined,
         deadlineAt: deadlineAt,
         invoiceNumber: (job as any).invoice_number ?? poNumber,
-        jobPortalUrl: `${baseUrl}/vendor/translation_jobs/${jobId}`,
-        originalDocUrl: `${baseUrl}/api/admin/translation_jobs/${jobId}/document`,
-        aiDraftUrl: (job as any).ai_draft_path ? `${baseUrl}/api/admin/translation_jobs/${jobId}/document?type=draft` : undefined,
+        jobPortalUrl: `${baseUrl}/vendor/jobs/${jobId}`,
+        originalDocUrl: `${baseUrl}/api/admin/jobs/${jobId}/document`,
+        aiDraftUrl: (job as any).ai_draft_path ? `${baseUrl}/api/admin/jobs/${jobId}/document?type=draft` : undefined,
         acceptanceUrl: translatorAcceptanceToken ? `${baseUrl}/vendor/translation-acceptance/${translatorAcceptanceToken}` : undefined,
       }))
 

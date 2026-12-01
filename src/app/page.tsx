@@ -90,7 +90,7 @@ export default function HomePage() {
           </Link>
           <div className="hidden md:flex items-center gap-6 text-sm text-gray-600">
             <a href="#services" className="hover:text-[#1a1a2e]">Services</a>
-            <a href="#translation_clients" className="hover:text-[#1a1a2e]">Clients</a>
+            <a href="#clients" className="hover:text-[#1a1a2e]">Clients</a>
             <a href="#contact" className="hover:text-[#1a1a2e]">Contact</a>
             <a href="tel:2133857781" className="flex items-center gap-1.5 text-[#1a1a2e] font-medium hover:underline">
               <Phone className="h-3.5 w-3.5" />(213) 385-7781

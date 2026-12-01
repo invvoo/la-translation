@@ -81,8 +81,8 @@ export async function POST(req: NextRequest, { params }: Props) {
         quantity: 1,
       }],
       metadata: { jobId: job.id },
-      success_url: `${baseUrl}/client/translation_jobs/${job.id}?paid=1`,
-      cancel_url: `${baseUrl}/client/translation_jobs/${job.id}`,
+      success_url: `${baseUrl}/client/jobs/${job.id}?paid=1`,
+      cancel_url: `${baseUrl}/client/jobs/${job.id}`,
     }
 
     let session
