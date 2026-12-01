@@ -26,17 +26,7 @@ export async function middleware(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   const pathname = request.nextUrl.pathname
 
-  // ── Admin routes ──────────────────────────────────────────────────────────
-  if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login') && !user) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/admin/login'
-    return NextResponse.redirect(url)
-  }
-  if (pathname === '/admin/login' && user) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/admin'
-    return NextResponse.redirect(url)
-  }
+  // ── Admin routes — open for now ──────────────────────────────────────────
 
   // ── Client portal routes ──────────────────────────────────────────────────
   if (pathname.startsWith('/client') && !pathname.startsWith('/client/login') && !user) {
