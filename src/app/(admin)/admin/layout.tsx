@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { Sidebar } from '@/components/admin/sidebar'
 import { redirect } from 'next/navigation'
 
@@ -10,11 +10,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return <>{children}</>
   }
 
-  // Verify the signed-in user is a registered employee
-  const { data: employee } = await supabase
+  // Use service client to bypass RLS for the employee check
+  const service = createServiceClient()
+  const { data: employee } = await service
     .from('translation_employees')
     .select('id')
     .eq('id', user.id)
+    .eq('is_active', true)
     .maybeSingle()
 
   if (!employee) {
