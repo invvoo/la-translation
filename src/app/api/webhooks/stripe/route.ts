@@ -4,7 +4,7 @@ import { createServiceClient } from '@/lib/supabase/server'
 import { getResend, FROM_EMAIL } from '@/lib/email/client'
 import { JobConfirmedEmail } from '@/lib/email/templates/job-confirmed'
 import { render as renderAsync } from '@react-email/components'
-import { triggerPostPaymentActions } from '@/lib/translation_jobs/post-payment'
+import { triggerPostPaymentActions } from '@/lib/jobs/post-payment'
 
 export const maxDuration = 300
 

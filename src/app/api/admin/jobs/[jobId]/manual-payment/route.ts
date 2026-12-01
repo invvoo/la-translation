@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient, createServiceClient } from '@/lib/supabase/server'
-import { triggerPostPaymentActions } from '@/lib/translation_jobs/post-payment'
+import { triggerPostPaymentActions } from '@/lib/jobs/post-payment'
 
 const schema = z.object({
   method: z.enum(['cash', 'check', 'zelle', 'venmo', 'wire', 'other']),
