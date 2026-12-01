@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
         ? `${job.source_lang} → ${job.target_lang} (${job.job_type})`
         : job.job_type
       const clientName = (job.translation_clients as any)?.contact_name ?? ''
-      const adminLink = `${origin}/admin/translation_jobs/${job.id}`
+      const adminLink = `${origin}/admin/jobs/${job.id}`
       jobContext = `
         <p><strong>Job:</strong> <a href="${adminLink}">${adminLink}</a></p>
         <p><strong>Service:</strong> ${label}</p>

@@ -27,7 +27,7 @@ export default async function TranslatorsPage() {
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-[#1a1a2e]">Translators &amp; Interpreters</h1>
-        <Link href="/admin/translation_translators/new">
+        <Link href="/admin/translators/new">
           <Button size="sm"><Plus className="h-4 w-4" /> Add Translator</Button>
         </Link>
       </div>
@@ -54,7 +54,7 @@ export default async function TranslatorsPage() {
                   )}
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <Link href={`/admin/translation_translators/${t.id}`} className="text-xs text-gray-500 hover:underline mr-2">View profile</Link>
+                  <Link href={`/admin/translators/${t.id}`} className="text-xs text-gray-500 hover:underline mr-2">View profile</Link>
                   <ApproveVendorButtons translatorId={t.id} />
                 </div>
               </div>
@@ -96,7 +96,7 @@ export default async function TranslatorsPage() {
                   </Badge>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <Link href={`/admin/translation_translators/${t.id}`} className="text-xs text-blue-600 hover:underline">View</Link>
+                  <Link href={`/admin/translators/${t.id}`} className="text-xs text-blue-600 hover:underline">View</Link>
                 </td>
               </tr>
             ))}

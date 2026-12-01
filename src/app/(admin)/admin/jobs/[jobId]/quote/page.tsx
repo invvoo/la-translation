@@ -73,7 +73,7 @@ export default function QuoteReviewPage() {
       return false
     }
     setSaving(true)
-    const res = await fetch(`/api/admin/translation_jobs/${jobId}/quote`, {
+    const res = await fetch(`/api/admin/jobs/${jobId}/quote`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -114,9 +114,9 @@ export default function QuoteReviewPage() {
       return
     }
 
-    const res = await fetch(`/api/admin/translation_jobs/${jobId}/quote`, { method: 'POST' })
+    const res = await fetch(`/api/admin/jobs/${jobId}/quote`, { method: 'POST' })
     if (res.ok) {
-      router.push(`/admin/translation_jobs/${jobId}`)
+      router.push(`/admin/jobs/${jobId}`)
     } else {
       const body = await res.json().catch(() => ({}))
       setSendError(body.error ?? `Server error (${res.status})`)
@@ -134,7 +134,7 @@ export default function QuoteReviewPage() {
   return (
     <div className="p-8 max-w-2xl">
       <div className="flex items-center gap-3 mb-6">
-        <Link href={`/admin/translation_jobs/${jobId}`} className="text-gray-400 hover:text-gray-600">
+        <Link href={`/admin/jobs/${jobId}`} className="text-gray-400 hover:text-gray-600">
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <h1 className="text-xl font-bold text-[#1a1a2e]">Review &amp; Send Quote</h1>

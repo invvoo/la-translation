@@ -45,7 +45,7 @@ export default function ClientDetailPage() {
 
   async function saveEditing() {
     setSaving(true)
-    await fetch(`/api/admin/translation_clients/${clientId}`, {
+    await fetch(`/api/admin/clients/${clientId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -67,7 +67,7 @@ export default function ClientDetailPage() {
   return (
     <div className="p-8 max-w-3xl">
       <div className="flex items-center gap-3 mb-6">
-        <Link href="/admin/translation_clients" className="text-gray-400 hover:text-gray-600"><ArrowLeft className="h-5 w-5" /></Link>
+        <Link href="/admin/clients" className="text-gray-400 hover:text-gray-600"><ArrowLeft className="h-5 w-5" /></Link>
         <div className="flex-1">
           <h1 className="text-xl font-bold text-[#1a1a2e]">{client.contact_name}</h1>
           {client.company_name && <p className="text-sm text-gray-500">{client.company_name}</p>}
@@ -142,7 +142,7 @@ export default function ClientDetailPage() {
         <div className="px-6 py-4 border-b border-gray-100 font-semibold">Job History</div>
         <div className="divide-y divide-gray-50">
           {translation_jobs.map((job) => (
-            <Link key={job.id} href={`/admin/translation_jobs/${job.id}`} className="flex items-center gap-4 px-6 py-3 hover:bg-gray-50 text-sm">
+            <Link key={job.id} href={`/admin/jobs/${job.id}`} className="flex items-center gap-4 px-6 py-3 hover:bg-gray-50 text-sm">
               <span className="text-gray-400 w-32">{job.invoice_number ?? job.id.slice(0, 8)}</span>
               <span className="flex-1">{JOB_TYPES[job.job_type as keyof typeof JOB_TYPES]}{job.source_lang ? ` — ${job.source_lang} → ${job.target_lang}` : ''}</span>
               <Badge className={cn('text-xs', STATUS_COLORS[job.status] ?? 'bg-gray-100 text-gray-700')}>{STATUS_LABELS[job.status] ?? job.status}</Badge>

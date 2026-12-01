@@ -115,7 +115,7 @@ export default function TranslationAcceptancePage() {
             </p>
           )}
           <p className="text-sm text-gray-500 mb-6">Your invoice will be pre-filled with this amount when you submit after completing the work.</p>
-          <Link href="/vendor/translation_jobs">
+          <Link href="/vendor/jobs">
             <Button className="w-full bg-[#1a1a2e] hover:bg-[#2a2a4e]">Go to Vendor Portal</Button>
           </Link>
           <p className="text-sm text-gray-400 mt-4">Questions? Call <a href="tel:2133857781" className="text-blue-600">(213) 385-7781</a></p>

@@ -33,7 +33,7 @@ function AssignFromBidButton({ jobId, translatorId, translatorName }: { jobId: s
   async function assign() {
     if (!confirm(`Assign ${translatorName} to this job?`)) return
     setLoading(true)
-    const res = await fetch(`/api/admin/translation_jobs/${jobId}/assign`, {
+    const res = await fetch(`/api/admin/jobs/${jobId}/assign`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ translatorId }),

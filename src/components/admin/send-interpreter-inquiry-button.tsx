@@ -72,7 +72,7 @@ export function SendInterpreterInquiryButton({
 
     if (interpreters.length > 0) return
     setFetching(true)
-    fetch('/api/admin/translation_translators')
+    fetch('/api/admin/translators')
       .then((r) => r.json())
       .then((data) => {
         const list: Interpreter[] = (data.translation_translators ?? []).filter(
@@ -133,7 +133,7 @@ export function SendInterpreterInquiryButton({
   async function send() {
     if (selected.size === 0) return
     setLoading(true)
-    const res = await fetch(`/api/admin/translation_jobs/${jobId}/interpreter-inquiry`, {
+    const res = await fetch(`/api/admin/jobs/${jobId}/interpreter-inquiry`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ interpreterIds: Array.from(selected) }),

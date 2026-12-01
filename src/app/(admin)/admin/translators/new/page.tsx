@@ -58,13 +58,13 @@ export default function NewTranslatorPage() {
       does_simultaneous: doesSimultaneous,
     } as any)
     if (err) { setError(err.message); setSubmitting(false) }
-    else { router.push('/admin/translation_translators') }
+    else { router.push('/admin/translators') }
   }
 
   return (
     <div className="p-8 max-w-2xl">
       <div className="flex items-center gap-3 mb-6">
-        <Link href="/admin/translation_translators" className="text-gray-400 hover:text-gray-600"><ArrowLeft className="h-5 w-5" /></Link>
+        <Link href="/admin/translators" className="text-gray-400 hover:text-gray-600"><ArrowLeft className="h-5 w-5" /></Link>
         <h1 className="text-xl font-bold text-[#1a1a2e]">Add Translator / Interpreter</h1>
       </div>
 

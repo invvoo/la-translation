@@ -62,31 +62,31 @@ const ATTENTION_CONFIG: Record<string, { label: string; color: string; icon: Rea
     label: 'Needs Quote',
     color: 'bg-amber-100 text-amber-800 border-amber-200',
     icon: <Send className="h-3 w-3" />,
-    href: (id) => `/admin/translation_jobs/${id}/quote`,
+    href: (id) => `/admin/jobs/${id}/quote`,
   },
   paid: {
     label: 'Assign Translator',
     color: 'bg-blue-100 text-blue-800 border-blue-200',
     icon: <UserPlus className="h-3 w-3" />,
-    href: (id) => `/admin/translation_jobs/${id}/assign`,
+    href: (id) => `/admin/jobs/${id}/assign`,
   },
   ai_review_pending: {
     label: 'AI Draft Ready',
     color: 'bg-purple-100 text-purple-800 border-purple-200',
     icon: <Sparkles className="h-3 w-3" />,
-    href: (id) => `/admin/translation_jobs/${id}/assign`,
+    href: (id) => `/admin/jobs/${id}/assign`,
   },
   ai_failed: {
     label: 'AI Failed',
     color: 'bg-red-100 text-red-800 border-red-200',
     icon: <AlertTriangle className="h-3 w-3" />,
-    href: (id) => `/admin/translation_jobs/${id}`,
+    href: (id) => `/admin/jobs/${id}`,
   },
   in_progress: {
     label: 'Review Submission',
     color: 'bg-green-100 text-green-800 border-green-200',
     icon: <AlertTriangle className="h-3 w-3" />,
-    href: (id) => `/admin/translation_jobs/${id}/review`,
+    href: (id) => `/admin/jobs/${id}/review`,
   },
 }
 
@@ -112,9 +112,9 @@ export default async function AdminDashboard() {
   const { activeJobs, recentJobs, pendingQuotes, pendingPayouts, monthRevenue, attentionJobs } = dashData
 
   const stats = [
-    { label: 'Active Jobs', value: activeJobs, href: '/admin/translation_jobs' },
-    { label: 'Pending Quotes', value: pendingQuotes, href: '/admin/translation_jobs?status=draft' },
-    { label: 'Revenue This Month', value: formatCurrency(monthRevenue), href: '/admin/translation_jobs' },
+    { label: 'Active Jobs', value: activeJobs, href: '/admin/jobs' },
+    { label: 'Pending Quotes', value: pendingQuotes, href: '/admin/jobs?status=draft' },
+    { label: 'Revenue This Month', value: formatCurrency(monthRevenue), href: '/admin/jobs' },
     { label: 'Payouts Due', value: pendingPayouts, href: '/admin/invoices' },
   ]
 
@@ -181,7 +181,7 @@ export default async function AdminDashboard() {
       <div className="bg-white rounded-lg border border-gray-200">
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <h2 className="font-semibold text-gray-900">Recent Jobs</h2>
-          <Link href="/admin/translation_jobs" className="text-sm text-blue-600 hover:underline">View all</Link>
+          <Link href="/admin/jobs" className="text-sm text-blue-600 hover:underline">View all</Link>
         </div>
         <div className="divide-y divide-gray-50">
           {recentJobs.length === 0 && (
@@ -191,7 +191,7 @@ export default async function AdminDashboard() {
             const handler = job.handler as { id: string; full_name: string } | null
             return (
               <div key={job.id} className="flex items-center hover:bg-gray-50 transition-colors group">
-                <Link href={`/admin/translation_jobs/${job.id}`} className="flex items-center gap-4 px-6 py-3 flex-1 min-w-0">
+                <Link href={`/admin/jobs/${job.id}`} className="flex items-center gap-4 px-6 py-3 flex-1 min-w-0">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-gray-900 truncate">
                       {(job.translation_clients as any)?.contact_name ?? '—'}

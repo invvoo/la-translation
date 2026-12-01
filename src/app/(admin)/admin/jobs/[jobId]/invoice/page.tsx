@@ -40,13 +40,13 @@ export default function InvoicePage() {
     e.preventDefault()
     if (!translatorId || !amount) return
     setSubmitting(true)
-    const res = await fetch(`/api/admin/translation_jobs/${jobId}/invoice`, {
+    const res = await fetch(`/api/admin/jobs/${jobId}/invoice`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ translatorId, amount: parseFloat(amount), invoiceNumber: invoiceNumber || undefined, notes: notes || undefined }),
     })
     if (res.ok) {
-      router.push(`/admin/translation_jobs/${jobId}`)
+      router.push(`/admin/jobs/${jobId}`)
     } else {
       alert('Failed to record invoice.')
       setSubmitting(false)
@@ -58,7 +58,7 @@ export default function InvoicePage() {
   return (
     <div className="p-8 max-w-xl">
       <div className="flex items-center gap-3 mb-6">
-        <Link href={`/admin/translation_jobs/${jobId}`} className="text-gray-400 hover:text-gray-600">
+        <Link href={`/admin/jobs/${jobId}`} className="text-gray-400 hover:text-gray-600">
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <h1 className="text-xl font-bold text-[#1a1a2e]">Record Vendor Invoice</h1>

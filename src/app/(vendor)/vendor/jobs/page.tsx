@@ -210,7 +210,7 @@ export default function VendorJobsPage() {
   }, [])
 
   useEffect(() => {
-    fetch('/api/vendor/translation_jobs')
+    fetch('/api/vendor/jobs')
       .then(async (r) => {
         const d = await r.json()
         if (!r.ok) {
@@ -349,7 +349,7 @@ function JobCard({ job }: { job: Job }) {
   const isOverdue = deadline && deadline < new Date() && !['delivered', 'complete'].includes(job.status)
 
   return (
-    <Link href={`/vendor/translation_jobs/${job.id}`} className="block bg-white rounded-xl border border-gray-200 p-5 hover:border-gray-300 hover:shadow-sm transition-all group">
+    <Link href={`/vendor/jobs/${job.id}`} className="block bg-white rounded-xl border border-gray-200 p-5 hover:border-gray-300 hover:shadow-sm transition-all group">
       <div className="flex items-start justify-between">
         <div>
           <div className="flex items-center gap-2 mb-1">

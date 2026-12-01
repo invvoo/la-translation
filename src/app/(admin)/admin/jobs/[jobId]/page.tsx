@@ -74,11 +74,11 @@ export default async function JobDetailPage({ params }: Props) {
     if (documentPaths && documentPaths.length > 0) {
       return documentPaths.map((d, i) => ({
         label: documentPaths.length === 1 ? 'View Original' : `Doc ${i + 1}: ${d.name}`,
-        href: `/api/admin/translation_jobs/${jobId}/document?index=${i}`,
+        href: `/api/admin/jobs/${jobId}/document?index=${i}`,
       }))
     }
     if ((job as any).document_path) {
-      return [{ label: 'View Original', href: `/api/admin/translation_jobs/${jobId}/document` }]
+      return [{ label: 'View Original', href: `/api/admin/jobs/${jobId}/document` }]
     }
     return []
   })()
@@ -86,7 +86,7 @@ export default async function JobDetailPage({ params }: Props) {
   return (
     <div className="p-8 max-w-4xl">
       <div className="flex items-center gap-3 mb-6">
-        <Link href="/admin/translation_jobs" className="text-gray-400 hover:text-gray-600">
+        <Link href="/admin/jobs" className="text-gray-400 hover:text-gray-600">
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <h1 className="text-xl font-bold text-[#1a1a2e]">
@@ -120,7 +120,7 @@ export default async function JobDetailPage({ params }: Props) {
           <>
             <StatusActions jobId={jobId} jobType={job.job_type} status={job.status} />
             {['draft', 'quote_sent'].includes(job.status) && (
-              <Link href={`/admin/translation_jobs/${jobId}/quote`}>
+              <Link href={`/admin/jobs/${jobId}/quote`}>
                 <Button variant="outline" size="sm">Review / Edit Quote</Button>
               </Link>
             )}
@@ -134,7 +134,7 @@ export default async function JobDetailPage({ params }: Props) {
                   locationDetails={(job as any).location_details}
                   certRequired={(job as any).interpretation_cert_required}
                 />
-                <Link href={`/admin/translation_jobs/${jobId}/assign`}>
+                <Link href={`/admin/jobs/${jobId}/assign`}>
                   <Button size="sm" variant="outline">
                     <UserCheck className="h-4 w-4 mr-1" /> Assign Directly
                   </Button>
@@ -151,7 +151,7 @@ export default async function JobDetailPage({ params }: Props) {
         ))}
 
         {!translatorInvoice && ['delivered', 'complete'].includes(job.status) && (
-          <Link href={`/admin/translation_jobs/${jobId}/invoice`}>
+          <Link href={`/admin/jobs/${jobId}/invoice`}>
             <Button variant="outline" size="sm">Record Vendor Invoice</Button>
           </Link>
         )}
@@ -295,7 +295,7 @@ export default async function JobDetailPage({ params }: Props) {
                 <dt className="text-gray-500 w-24">Media File</dt>
                 <dd className="flex items-center gap-2">
                   <span className="truncate max-w-[200px]">{(job as any).media_name}</span>
-                  <a href={`/api/admin/translation_jobs/${jobId}/document?type=media`} target="_blank" rel="noopener noreferrer"
+                  <a href={`/api/admin/jobs/${jobId}/document?type=media`} target="_blank" rel="noopener noreferrer"
                     className="text-blue-600 text-xs hover:underline">Download</a>
                 </dd>
               </div>

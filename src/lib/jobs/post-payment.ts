@@ -49,8 +49,8 @@ export async function triggerPostPaymentActions(
   const amount = Number(job.quote_adjusted_amount ?? job.quote_amount ?? 0)
   const adminNotifyEmail = process.env.ADMIN_NOTIFY_EMAIL ?? ADMIN_EMAIL
   const adminPortalUrl = `${BASE_URL}/admin`
-  const assignUrl = `${BASE_URL}/admin/translation_jobs/${jobId}/assign`
-  const jobDetailUrl = `${BASE_URL}/admin/translation_jobs/${jobId}`
+  const assignUrl = `${BASE_URL}/admin/jobs/${jobId}/assign`
+  const jobDetailUrl = `${BASE_URL}/admin/jobs/${jobId}`
 
   // ── Translation ────────────────────────────────────────────────────────────
   if (job.job_type === 'translation') {
@@ -108,7 +108,7 @@ async function handleTranslationPostPayment(
 
   if (!job.document_path) {
     // No document yet — just notify admin
-    const jobDetailUrl = `${BASE_URL}/admin/translation_jobs/${jobId}`
+    const jobDetailUrl = `${BASE_URL}/admin/jobs/${jobId}`
     try {
       const html = await renderAsync(AdminJobPaidEmail({
         jobType: 'translation',
@@ -152,7 +152,7 @@ async function handleTranslationPostPayment(
       sourceLang: job.source_lang ?? undefined,
       targetLang: job.target_lang ?? undefined,
       adminPortalUrl: `${BASE_URL}/admin`,
-      assignUrl: `${BASE_URL}/admin/translation_jobs/${jobId}`,
+      assignUrl: `${BASE_URL}/admin/jobs/${jobId}`,
       nextStepLabel: 'AI translation is running — you will receive another email when the draft is ready',
     }))
     await getResend().emails.send({
@@ -233,7 +233,7 @@ async function handleInterpretationPostPayment(
         certRequired: cert !== 'none' ? cert : undefined,
         adminEmail: ADMIN_EMAIL,
         adminPhone: ADMIN_PHONE,
-        vendorPortalUrl: `${BASE_URL}/vendor/translation_jobs`,
+        vendorPortalUrl: `${BASE_URL}/vendor/jobs`,
       }))
 
       const { data: emailData, error: emailError } = await getResend().emails.send({

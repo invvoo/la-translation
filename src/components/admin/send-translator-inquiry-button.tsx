@@ -32,7 +32,7 @@ export function SendTranslatorInquiryButton({ jobId, sourceLang, targetLang }: P
   useEffect(() => {
     if (!open || translation_translators.length > 0) return
     setFetching(true)
-    fetch('/api/admin/translation_translators')
+    fetch('/api/admin/translators')
       .then((r) => r.json())
       .then((data) => {
         const list: Translator[] = (data.translation_translators ?? []).filter((t: any) => t.is_active !== false)
@@ -67,7 +67,7 @@ export function SendTranslatorInquiryButton({ jobId, sourceLang, targetLang }: P
   async function send() {
     if (selected.size === 0) return
     setLoading(true)
-    const res = await fetch(`/api/admin/translation_jobs/${jobId}/translator-inquiry`, {
+    const res = await fetch(`/api/admin/jobs/${jobId}/translator-inquiry`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ translatorIds: Array.from(selected) }),

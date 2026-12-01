@@ -26,7 +26,17 @@ export async function middleware(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
   const pathname = request.nextUrl.pathname
 
-  // ── Admin routes — open for now ──────────────────────────────────────────
+  // ── Admin routes ──────────────────────────────────────────────────────────
+  if (pathname.startsWith('/admin') && !pathname.startsWith('/admin/login') && !user) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/admin/login'
+    return NextResponse.redirect(url)
+  }
+  if (pathname === '/admin/login' && user) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/admin'
+    return NextResponse.redirect(url)
+  }
 
   // ── Client portal routes ──────────────────────────────────────────────────
   if (pathname.startsWith('/client') && !pathname.startsWith('/client/login') && !user) {
@@ -36,7 +46,7 @@ export async function middleware(request: NextRequest) {
   }
   if (pathname === '/client/login' && user) {
     const url = request.nextUrl.clone()
-    url.pathname = '/client/translation_jobs'
+    url.pathname = '/client/jobs'
     return NextResponse.redirect(url)
   }
 
@@ -55,7 +65,7 @@ export async function middleware(request: NextRequest) {
   }
   if (pathname === '/vendor/login' && user) {
     const url = request.nextUrl.clone()
-    url.pathname = '/vendor/translation_jobs'
+    url.pathname = '/vendor/jobs'
     return NextResponse.redirect(url)
   }
 

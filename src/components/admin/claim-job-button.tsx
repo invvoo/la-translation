@@ -23,7 +23,7 @@ export function ClaimJobButton({ jobId, currentUserId, handler, translation_empl
 
   async function setHandler(employeeId: string | null) {
     setOpen(false)
-    await fetch(`/api/admin/translation_jobs/${jobId}/handler`, {
+    await fetch(`/api/admin/jobs/${jobId}/handler`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ employeeId }),

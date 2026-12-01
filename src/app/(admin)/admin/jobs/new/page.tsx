@@ -72,7 +72,7 @@ export default function NewJobPage() {
 
     if (res.ok) {
       const data = await res.json()
-      router.push(`/admin/translation_jobs/${data.jobId}`)
+      router.push(`/admin/jobs/${data.jobId}`)
     } else {
       alert('Failed to create job.')
       setSubmitting(false)
@@ -85,7 +85,7 @@ export default function NewJobPage() {
   return (
     <div className="p-8 max-w-2xl">
       <div className="flex items-center gap-3 mb-6">
-        <Link href="/admin/translation_jobs" className="text-gray-400 hover:text-gray-600"><ArrowLeft className="h-5 w-5" /></Link>
+        <Link href="/admin/jobs" className="text-gray-400 hover:text-gray-600"><ArrowLeft className="h-5 w-5" /></Link>
         <h1 className="text-xl font-bold text-[#1a1a2e]">New Job (Manual Entry)</h1>
       </div>
 
