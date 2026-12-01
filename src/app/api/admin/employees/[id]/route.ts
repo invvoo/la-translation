@@ -22,7 +22,7 @@ export async function PATCH(req: NextRequest, { params }: Props) {
   if (is_active !== undefined) tableUpdates.is_active = Boolean(is_active)
 
   if (Object.keys(tableUpdates).length > 0) {
-    const { error } = await service.from('employees').update(tableUpdates as any).eq('id', id)
+    const { error } = await service.from('translation_employees').update(tableUpdates as any).eq('id', id)
     if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   }
 
@@ -60,7 +60,7 @@ export async function DELETE(_req: NextRequest, { params }: Props) {
 
   const service = createServiceClient()
   // Hard delete breaks the job_status_history FK — deactivate instead
-  const { error } = await service.from('employees').update({ is_active: false } as any).eq('id', id)
+  const { error } = await service.from('translation_employees').update({ is_active: false } as any).eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
   return NextResponse.json({ ok: true })
