@@ -230,7 +230,7 @@ function TransLangRow({ lang, langLabel, map, onSave, canDelete, onDelete }: {
   return (
     <tr className="hover:bg-gray-50">
       <td className="border border-gray-200 px-3 py-2">
-        <span className={cn('text-sm', lang === 'default' && 'font-medium text-[#1a1a2e]')}>{langLabel}</span>
+        <span className={cn('text-sm font-medium', lang === 'default' ? 'text-[#1a1a2e]' : 'text-gray-800')}>{langLabel}</span>
       </td>
       {fields.map(({ pkey, unit: fieldUnit, initialVal }) => (
         <td key={pkey} className="border border-gray-200 px-2 py-1">
@@ -244,7 +244,7 @@ function TransLangRow({ lang, langLabel, map, onSave, canDelete, onDelete }: {
               value_text: isNaN(Number(val)) ? val || null : null,
               is_customer_facing: true,
             })
-          }} placeholder="—" type={fieldUnit === 'dollar' || fieldUnit === 'number' ? 'number' : 'text'} />
+          }} placeholder="" type={fieldUnit === 'dollar' || fieldUnit === 'number' ? 'number' : 'text'} />
         </td>
       ))}
       <td className="border border-gray-200 px-2 py-1">
@@ -258,7 +258,7 @@ function TransLangRow({ lang, langLabel, map, onSave, canDelete, onDelete }: {
   )
 }
 
-function InlineField({ initialVal, onBlur, placeholder = '—', type = 'text' }: { initialVal: string; onBlur: (val: string) => void; placeholder?: string; type?: string }) {
+function InlineField({ initialVal, onBlur, placeholder = '', type = 'text' }: { initialVal: string; onBlur: (val: string) => void; placeholder?: string; type?: string }) {
   const [val, setVal] = useState(initialVal)
   useEffect(() => setVal(initialVal), [initialVal])
   return (
@@ -268,7 +268,7 @@ function InlineField({ initialVal, onBlur, placeholder = '—', type = 'text' }:
       onChange={e => setVal(e.target.value)}
       onBlur={() => onBlur(val)}
       placeholder={placeholder}
-      className="h-7 text-xs border-0 shadow-none focus:ring-1 focus:ring-blue-200 p-1 w-full min-w-[60px]"
+      className="h-7 text-sm text-gray-900 border border-gray-300 bg-white focus:border-blue-400 focus:ring-1 focus:ring-blue-200 px-2 w-full min-w-[60px] rounded"
       step="any"
     />
   )
@@ -331,7 +331,7 @@ function InterpretationSection({ map, onSave, onMarkDone }: { map: PricingMap; o
             {langs.map(lang => (
               <tr key={lang} className="hover:bg-gray-50">
                 <td className="border border-gray-200 px-3 py-2">
-                  <span className={cn('text-sm', lang === 'default' && 'font-medium text-[#1a1a2e]')}>{LANG_LABELS[lang] ?? lang}</span>
+                  <span className={cn('text-sm font-medium', lang === 'default' ? 'text-[#1a1a2e]' : 'text-gray-800')}>{LANG_LABELS[lang] ?? lang}</span>
                 </td>
                 {interpFields.map(f => (
                   <td key={f.k} className="border border-gray-200 px-2 py-1">
@@ -341,7 +341,7 @@ function InterpretationSection({ map, onSave, onMarkDone }: { map: PricingMap; o
                         if (val === '' && !map['interpretation']?.[lang]?.[f.k]) return
                         onSave({ service_type: 'interpretation', language_key: lang, pricing_key: f.k, label: `${LANG_LABELS[lang] ?? lang} — ${f.l}`, unit: 'hour', value_numeric: val !== '' ? Number(val) || null : null, value_text: null, is_customer_facing: true })
                       }}
-                      placeholder="—" type="number"
+                      placeholder="" type="number"
                     />
                   </td>
                 ))}
@@ -427,7 +427,7 @@ function SimultaneousSection({ map, onSave, onMarkDone }: { map: PricingMap; onS
               <label className="text-xs text-gray-500">{l}</label>
               <div className="relative">
                 <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
-                <InlineField initialVal={f(k)} onBlur={val => saveField(k, l, val)} placeholder="—" type="number" />
+                <InlineField initialVal={f(k)} onBlur={val => saveField(k, l, val)} placeholder="" type="number" />
               </div>
             </div>
           ))}
@@ -440,7 +440,7 @@ function SimultaneousSection({ map, onSave, onMarkDone }: { map: PricingMap; onS
           {equipFields.map(({ k, l }) => (
             <div key={k} className="flex flex-col gap-1">
               <label className="text-xs text-gray-500">{l}</label>
-              <InlineField initialVal={f(k)} onBlur={val => saveField(k, l, val)} placeholder="—" type="number" />
+              <InlineField initialVal={f(k)} onBlur={val => saveField(k, l, val)} placeholder="" type="number" />
             </div>
           ))}
         </div>
@@ -454,7 +454,7 @@ function SimultaneousSection({ map, onSave, onMarkDone }: { map: PricingMap; onS
               <label className="text-xs text-gray-500">{l}</label>
               <div className="relative">
                 <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
-                <InlineField initialVal={f(k)} onBlur={val => saveField(k, l, val)} placeholder="—" type="number" />
+                <InlineField initialVal={f(k)} onBlur={val => saveField(k, l, val)} placeholder="" type="number" />
               </div>
             </div>
           ))}
@@ -520,9 +520,9 @@ function NotaryLivescanSection({ map, onSave, onMarkDone }: { map: PricingMap; o
               <label className="text-xs text-gray-500">{l}</label>
               <div className="relative">
                 <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
-                <input type="number" step="any" defaultValue={f('notary', k)} placeholder="—"
+                <input type="number" step="any" defaultValue={f('notary', k)} placeholder=""
                   onBlur={e => saveF('notary', k, l, e.target.value)}
-                  className="w-full h-8 pl-5 pr-3 text-sm border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]" />
+                  className="w-full h-8 pl-5 pr-3 text-sm text-gray-900 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]" />
               </div>
             </div>
           ))}
@@ -540,9 +540,9 @@ function NotaryLivescanSection({ map, onSave, onMarkDone }: { map: PricingMap; o
                 <label className="text-xs text-gray-500">{l}</label>
                 <div className="relative">
                   <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
-                  <input type="number" step="any" defaultValue={f('livescan', k)} placeholder="—"
+                  <input type="number" step="any" defaultValue={f('livescan', k)} placeholder=""
                     onBlur={e => saveF('livescan', k, l, e.target.value)}
-                    className="w-full h-8 pl-5 pr-3 text-sm border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]" />
+                    className="w-full h-8 pl-5 pr-3 text-sm text-gray-900 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]" />
                 </div>
               </div>
             ))}
@@ -612,7 +612,7 @@ function DocAssistanceForm({ map, onSave }: { map: PricingMap; onSave: ReturnTyp
               <label className="text-xs text-gray-500">Price</label>
               <div className="relative mt-1">
                 <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
-                <Input className="h-7 text-xs pl-5" type="number" value={svc.price} onChange={e => setServices(prev => prev.map((s, j) => j === i ? { ...s, price: e.target.value } : s))} onBlur={() => saveService(svc)} placeholder="—" />
+                <Input className="h-7 text-xs pl-5" type="number" value={svc.price} onChange={e => setServices(prev => prev.map((s, j) => j === i ? { ...s, price: e.target.value } : s))} onBlur={() => saveService(svc)} placeholder="" />
               </div>
             </div>
             <div>
@@ -755,34 +755,34 @@ function VendorSection() {
             <tbody>
               {rows.map((row, i) => (
                 <tr key={i} className="hover:bg-gray-50">
-                  <td className={cellCls}><input className="w-full h-7 px-1.5 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-200 min-w-[120px]" value={row.name} onChange={e => updateRow(i, 'name', e.target.value)} placeholder="Full name" /></td>
-                  <td className={cellCls}><input className="w-full h-7 px-1.5 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-200 min-w-[120px]" value={row.languages} onChange={e => updateRow(i, 'languages', e.target.value)} placeholder="Korean, English" /></td>
+                  <td className={cellCls}><input className="w-full h-7 px-1.5 text-sm text-gray-900 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-300 min-w-[120px]" value={row.name} onChange={e => updateRow(i, 'name', e.target.value)} placeholder="Full name" /></td>
+                  <td className={cellCls}><input className="w-full h-7 px-1.5 text-sm text-gray-900 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-300 min-w-[120px]" value={row.languages} onChange={e => updateRow(i, 'languages', e.target.value)} placeholder="Korean, English" /></td>
                   <td className={cellCls}>
-                    <select className="h-7 text-xs border border-gray-200 rounded px-1 focus:outline-none focus:ring-1 focus:ring-blue-200" value={row.vendor_type} onChange={e => updateRow(i, 'vendor_type', e.target.value)}>
+                    <select className="h-7 text-sm text-gray-900 border border-gray-300 rounded px-1 focus:outline-none focus:ring-1 focus:ring-blue-300" value={row.vendor_type} onChange={e => updateRow(i, 'vendor_type', e.target.value)}>
                       <option value="translator">Translator</option>
                       <option value="interpreter">Interpreter</option>
                       <option value="both">Both</option>
                       <option value="notary">Notary</option>
                     </select>
                   </td>
-                  <td className={cellCls}><input className="w-full h-7 px-1.5 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-200 min-w-[100px]" value={row.phone} onChange={e => updateRow(i, 'phone', e.target.value)} placeholder="—" /></td>
-                  <td className={cellCls}><input className="w-full h-7 px-1.5 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-200 min-w-[140px]" value={row.email} onChange={e => updateRow(i, 'email', e.target.value)} placeholder="—" /></td>
-                  <td className={cellCls}><input className="w-20 h-7 px-1.5 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-200" type="number" step="any" value={row.rate} onChange={e => updateRow(i, 'rate', e.target.value)} placeholder="—" /></td>
+                  <td className={cellCls}><input className="w-full h-7 px-1.5 text-sm text-gray-900 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-300 min-w-[100px]" value={row.phone} onChange={e => updateRow(i, 'phone', e.target.value)} placeholder="" /></td>
+                  <td className={cellCls}><input className="w-full h-7 px-1.5 text-sm text-gray-900 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-300 min-w-[140px]" value={row.email} onChange={e => updateRow(i, 'email', e.target.value)} placeholder="" /></td>
+                  <td className={cellCls}><input className="w-20 h-7 px-1.5 text-sm text-gray-900 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-300" type="number" step="any" value={row.rate} onChange={e => updateRow(i, 'rate', e.target.value)} placeholder="" /></td>
                   <td className={cellCls}>
-                    <select className="h-7 text-xs border border-gray-200 rounded px-1 focus:outline-none focus:ring-1 focus:ring-blue-200" value={row.rate_unit} onChange={e => updateRow(i, 'rate_unit', e.target.value)}>
+                    <select className="h-7 text-sm text-gray-900 border border-gray-300 rounded px-1 focus:outline-none focus:ring-1 focus:ring-blue-300" value={row.rate_unit} onChange={e => updateRow(i, 'rate_unit', e.target.value)}>
                       <option value="per_word">per word</option>
                       <option value="hourly">hourly</option>
                       <option value="per_page">per page</option>
                     </select>
                   </td>
                   <td className={cellCls}>
-                    <select className="h-7 text-xs border border-gray-200 rounded px-1 focus:outline-none focus:ring-1 focus:ring-blue-200" value={row.court_cert} onChange={e => updateRow(i, 'court_cert', e.target.value)}>
+                    <select className="h-7 text-sm text-gray-900 border border-gray-300 rounded px-1 focus:outline-none focus:ring-1 focus:ring-blue-300" value={row.court_cert} onChange={e => updateRow(i, 'court_cert', e.target.value)}>
                       <option value="unknown">Unknown</option>
                       <option value="yes">Yes</option>
                       <option value="no">No</option>
                     </select>
                   </td>
-                  <td className={cellCls}><input className="w-full h-7 px-1.5 text-xs border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-200 min-w-[100px]" value={row.notes} onChange={e => updateRow(i, 'notes', e.target.value)} placeholder="—" /></td>
+                  <td className={cellCls}><input className="w-full h-7 px-1.5 text-sm text-gray-900 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-300 min-w-[100px]" value={row.notes} onChange={e => updateRow(i, 'notes', e.target.value)} placeholder="" /></td>
                   <td className={cellCls}>
                     <div className="flex items-center gap-1">
                       <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => saveRow(i)} disabled={row.saving || !row.name}>
@@ -848,13 +848,13 @@ function GeneralSection({ map, onSave, onMarkDone }: { map: PricingMap; onSave: 
             <label className="text-xs text-gray-500">{l}</label>
             <div className="relative">
               <span className="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-xs">$</span>
-              <input type="number" step="any" defaultValue={f(k)} placeholder="—"
+              <input type="number" step="any" defaultValue={f(k)} placeholder=""
                 onBlur={e => {
                   const val = e.target.value
                   if (val === '' && !map['general']?.['default']?.[k]) return
                   onSave({ service_type: 'general', language_key: 'default', pricing_key: k, label: l, unit: 'flat', value_numeric: val !== '' ? Number(val) || null : null, value_text: null, is_customer_facing: true })
                 }}
-                className="w-full h-8 pl-5 pr-3 text-sm border border-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]" />
+                className="w-full h-8 pl-5 pr-3 text-sm text-gray-900 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]" />
             </div>
           </div>
         ))}
