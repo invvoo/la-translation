@@ -26,7 +26,7 @@ function LoginContent() {
     const supabase = createClient()
     await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=/admin` },
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
     })
   }
 
@@ -40,17 +40,6 @@ function LoginContent() {
       setPwError('Invalid email or password.')
       setPwLoading(false)
       return
-    }
-    // Verify the user is a registered employee
-    const { data: { user } } = await supabase.auth.getUser()
-    if (user) {
-      const { data: employee } = await supabase.from('employees').select('id').eq('id', user.id).maybeSingle()
-      if (!employee) {
-        await supabase.auth.signOut()
-        setPwError('Your account is not authorized to access the admin portal.')
-        setPwLoading(false)
-        return
-      }
     }
     router.push('/admin')
     router.refresh()

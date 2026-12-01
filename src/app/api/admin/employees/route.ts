@@ -6,7 +6,7 @@ import { render as renderAsync } from '@react-email/components'
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? ''
 
-// ── GET /api/admin/employees ─────────────────────────────────────────────────
+// ── GET /api/admin/translation_employees — list all translation_employees with their emails ────────────
 
 export async function GET() {
   const supabase = await createClient()
@@ -14,20 +14,20 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const service = createServiceClient()
-  const admin = (service.auth as any).admin
 
-  const { data: employees, error } = await service
-    .from('employees')
+  const { data: translation_employees, error } = await service
+    .from('translation_employees')
     .select('id, full_name, role, is_active, created_at')
     .order('created_at')
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
+  // Enrich with email from auth.users
   const enriched = await Promise.all(
-    (employees ?? []).map(async (emp) => {
+    (translation_employees ?? []).map(async (emp) => {
       try {
-        const { data } = await admin.getUserById(emp.id)
-        return { ...emp, email: data?.user?.email ?? null }
+        const { data: { user: authUser } } = await service.auth.admin.getUserById(emp.id)
+        return { ...emp, email: authUser?.email ?? null }
       } catch {
         return { ...emp, email: null }
       }
@@ -37,18 +37,17 @@ export async function GET() {
   return NextResponse.json(enriched)
 }
 
-// ── POST /api/admin/employees — invite or re-link an admin by email ──────────
+// ── POST /api/admin/translation_employees — invite a new admin by email ──────────────────
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
+  // Look up the invoking user's name to personalise the invite
   const service = createServiceClient()
-  const admin = (service.auth as any).admin
-
   const { data: invoker } = await service
-    .from('employees')
+    .from('translation_employees')
     .select('full_name')
     .eq('id', user.id)
     .maybeSingle()
@@ -62,65 +61,61 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'email and full_name are required' }, { status: 400 })
   }
 
+  // Generate invite link via Supabase admin (does not send email — we do that via Resend)
   const redirectTo = `${BASE_URL}/auth/callback?next=/admin`
+  const { data: linkData, error: linkError } = await (service.auth.admin as any).generateLink({
+    type: 'invite',
+    email,
+    options: { data: { full_name: fullName }, redirectTo },
+  })
 
-  // Find out if this email already has a Supabase auth account
-  const { data: { users: allUsers }, error: listErr } = await admin.listUsers({ perPage: 1000 })
-  if (listErr) return NextResponse.json({ error: listErr.message }, { status: 500 })
-
-  const existingAuthUser = (allUsers ?? []).find(
-    (u: any) => u.email?.toLowerCase() === email,
-  )
-
-  let userId: string
-  let actionLink: string
-  let emailSubject: string
-
-  if (existingAuthUser) {
-    // Auth user exists — generate a password-reset link so they can set their password
-    userId = existingAuthUser.id
-    const { data: rl, error: rlErr } = await admin.generateLink({
-      type: 'recovery',
-      email,
-      options: { redirectTo },
-    })
-    if (rlErr) return NextResponse.json({ error: rlErr.message }, { status: 500 })
-    actionLink = rl?.properties?.action_link
-    emailSubject = 'Set up your LA Translation admin password'
-  } else {
-    // Brand-new user — create via invite
-    const { data: il, error: ilErr } = await admin.generateLink({
-      type: 'invite',
-      email,
-      options: { data: { full_name: fullName }, redirectTo },
-    })
-    if (ilErr) return NextResponse.json({ error: ilErr.message }, { status: 500 })
-    userId = il?.user?.id
-    actionLink = il?.properties?.action_link
-    emailSubject = "You've been invited to the LA Translation admin portal"
+  if (linkError) {
+    // If user already exists, resend by generating a magic-link for them instead
+    const errMsg: string = linkError.message ?? ''
+    if (errMsg.toLowerCase().includes('already been registered') || errMsg.toLowerCase().includes('already exists')) {
+      return NextResponse.json({ error: 'A user with this email already exists. Remove them from auth first if you want to re-invite.' }, { status: 409 })
+    }
+    console.error('[translation_employees/invite] generateLink error:', linkError)
+    return NextResponse.json({ error: linkError.message }, { status: 500 })
   }
 
-  if (!userId || !actionLink) {
-    return NextResponse.json({ error: 'Failed to generate access link' }, { status: 500 })
+  const newUserId: string = linkData?.user?.id
+  const actionLink: string = linkData?.properties?.action_link
+
+  if (!newUserId || !actionLink) {
+    return NextResponse.json({ error: 'Failed to generate invite link' }, { status: 500 })
   }
 
-  // Upsert employee row — handles first-time invites and re-links for existing auth users
-  await service.from('employees').upsert(
-    { id: userId, full_name: fullName, role, is_active: true } as any,
-    { onConflict: 'id' },
-  )
+  // Insert into translation_employees immediately (they'll have access as soon as they accept)
+  const { error: insertError } = await service.from('translation_employees').insert({
+    id: newUserId,
+    full_name: fullName,
+    role,
+    is_active: true,
+  })
 
-  // Send branded email via Resend
+  if (insertError && !insertError.message.includes('duplicate')) {
+    console.error('[translation_employees/invite] insert error:', insertError)
+    return NextResponse.json({ error: insertError.message }, { status: 500 })
+  }
+
+  // Send branded invite email via Resend
   try {
     const html = await renderAsync(AdminInviteEmail({
       inviteeName: fullName.split(' ')[0],
       inviterName: invoker?.full_name ?? undefined,
       acceptUrl: actionLink,
     }))
-    await getResend().emails.send({ from: FROM_EMAIL, to: email, subject: emailSubject, html })
+    const { error: emailError } = await getResend().emails.send({
+      from: FROM_EMAIL,
+      to: email,
+      subject: 'You\'ve been invited to the LA Translation admin portal',
+      html,
+    })
+    if (emailError) console.error('[translation_employees/invite] email error:', emailError)
   } catch (e) {
-    console.error('[employees/invite] email send failed:', e)
+    console.error('[translation_employees/invite] email send failed:', e)
   }
 
-  return NextResponse.json({ ok: true, userId })
+  return NextResponse.json({ ok: true, userId: newUserId })
 }
