@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { formatCurrency } from '@/lib/utils'
 import { JOB_TYPES, STATUS_LABELS, STATUS_COLORS } from '@/types'
 import { Badge } from '@/components/ui/badge'
@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { JobActionsDropdown } from '@/components/admin/job-actions-dropdown'
 import { HandlerBadge } from '@/components/admin/handler-badge'
-import { AlertTriangle, Sparkles, UserPlus, Send } from 'lucide-react'
+import { AlertTriangle, Sparkles, UserPlus, Send, ClipboardList } from 'lucide-react'
 
 async function getDashboardData(supabase: Awaited<ReturnType<typeof createClient>>) {
   const now = new Date()
@@ -90,9 +90,26 @@ const ATTENTION_CONFIG: Record<string, { label: string; color: string; icon: Rea
   },
 }
 
+async function getSetupProgress() {
+  try {
+    const service = createServiceClient()
+    const { data } = await (service as any).from('translation_wizard_sections').select('status')
+    if (!data) return null
+    const done = (data as Array<{ status: string }>).filter(s => s.status === 'done').length
+    const total = data.length
+    return { done, total, pct: total > 0 ? Math.round((done / total) * 100) : 0 }
+  } catch {
+    return null
+  }
+}
+
 export default async function AdminDashboard() {
   const supabase = await createClient()
-  const { activeJobs, recentJobs, pendingQuotes, pendingPayouts, monthRevenue, attentionJobs } = await getDashboardData(supabase)
+  const [dashData, setupProgress] = await Promise.all([
+    getDashboardData(supabase),
+    getSetupProgress(),
+  ])
+  const { activeJobs, recentJobs, pendingQuotes, pendingPayouts, monthRevenue, attentionJobs } = dashData
 
   const stats = [
     { label: 'Active Jobs', value: activeJobs, href: '/admin/translation_jobs' },
@@ -113,6 +130,25 @@ export default async function AdminDashboard() {
           </Link>
         ))}
       </div>
+
+      {/* Setup completion widget */}
+      {setupProgress && setupProgress.pct < 100 && (
+        <Link href="/admin/setup" className="block mb-6">
+          <div className="bg-white rounded-lg border border-blue-200 p-4 hover:border-blue-300 transition-colors">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <ClipboardList className="h-4 w-4 text-blue-600" />
+                <span className="text-sm font-medium text-blue-900">Complete Business Setup</span>
+              </div>
+              <span className="text-xs text-blue-600 font-medium">{setupProgress.done} of {setupProgress.total} done &rarr;</span>
+            </div>
+            <div className="h-1.5 bg-blue-100 rounded-full overflow-hidden">
+              <div className="h-full bg-blue-500 rounded-full transition-all" style={{ width: `${setupProgress.pct}%` }} />
+            </div>
+            <p className="text-xs text-blue-600 mt-1.5">Add pricing and vendor information — takes 10 minutes, skip anything you&apos;re not sure about</p>
+          </div>
+        </Link>
+      )}
 
       {/* Needs Attention */}
       {attentionJobs.length > 0 && (
