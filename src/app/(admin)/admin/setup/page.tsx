@@ -170,6 +170,7 @@ function TranslationPricingSection({ map, onSave, onMarkDone }: { map: PricingMa
               <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 border border-gray-200">Court Days</th>
               <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 border border-gray-200">Rush %</th>
               <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 border border-gray-200">Notes</th>
+              <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 border border-gray-200 min-w-[120px]">Priority Vendor</th>
               <th className="px-3 py-2 border border-gray-200 w-8"></th>
             </tr>
           </thead>
@@ -179,7 +180,7 @@ function TranslationPricingSection({ map, onSave, onMarkDone }: { map: PricingMa
                 canDelete={lang !== 'default'} onDelete={() => setLangs(l => l.filter(x => x !== lang))} />
             ))}
             <tr>
-              <td colSpan={10} className="border border-gray-200 px-3 py-2">
+              <td colSpan={11} className="border border-gray-200 px-3 py-2">
                 <div className="flex items-center gap-2">
                   <Input placeholder="Add language (e.g., Vietnamese)" value={newLang} onChange={e => setNewLang(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && addLang()} className="h-7 text-xs w-48" />
@@ -247,6 +248,16 @@ function TransLangRow({ lang, langLabel, map, onSave, canDelete, onDelete }: {
           }} placeholder="" type={fieldUnit === 'dollar' || fieldUnit === 'number' ? 'number' : 'text'} />
         </td>
       ))}
+      <td className="border border-gray-200 px-2 py-1">
+        <InlineField
+          initialVal={map['translation']?.[lang]?.['preferred_vendor']?.value_text ?? ''}
+          onBlur={val => {
+            if (val === '' && !map['translation']?.[lang]?.['preferred_vendor']) return
+            onSave({ service_type: 'translation', language_key: lang, pricing_key: 'preferred_vendor', label: `${langLabel} — preferred vendor`, unit: null, value_numeric: null, value_text: val || null, is_customer_facing: false })
+          }}
+          placeholder="" type="text"
+        />
+      </td>
       <td className="border border-gray-200 px-2 py-1">
         {canDelete && (
           <button onClick={onDelete} className="text-gray-300 hover:text-red-500 transition-colors">
@@ -324,6 +335,7 @@ function InterpretationSection({ map, onSave, onMarkDone }: { map: PricingMap; o
               {interpFields.map(f => (
                 <th key={f.k} className="px-3 py-2 text-left text-xs font-medium text-gray-600 border border-gray-200 whitespace-nowrap">{f.l}</th>
               ))}
+              <th className="px-3 py-2 text-left text-xs font-medium text-gray-600 border border-gray-200 min-w-[120px]">Priority Vendor</th>
               <th className="px-3 py-2 border border-gray-200 w-8"></th>
             </tr>
           </thead>
@@ -346,6 +358,16 @@ function InterpretationSection({ map, onSave, onMarkDone }: { map: PricingMap; o
                   </td>
                 ))}
                 <td className="border border-gray-200 px-2 py-1">
+                  <InlineField
+                    initialVal={map['interpretation']?.[lang]?.['preferred_vendor']?.value_text ?? ''}
+                    onBlur={val => {
+                      if (val === '' && !map['interpretation']?.[lang]?.['preferred_vendor']) return
+                      onSave({ service_type: 'interpretation', language_key: lang, pricing_key: 'preferred_vendor', label: `${LANG_LABELS[lang] ?? lang} — preferred vendor`, unit: null, value_numeric: null, value_text: val || null, is_customer_facing: false })
+                    }}
+                    placeholder="" type="text"
+                  />
+                </td>
+                <td className="border border-gray-200 px-2 py-1">
                   {lang !== 'default' && (
                     <button onClick={() => setLangs(l => l.filter(x => x !== lang))} className="text-gray-300 hover:text-red-500">
                       <Trash2 className="h-3.5 w-3.5" />
@@ -355,7 +377,7 @@ function InterpretationSection({ map, onSave, onMarkDone }: { map: PricingMap; o
               </tr>
             ))}
             <tr>
-              <td colSpan={interpFields.length + 2} className="border border-gray-200 px-3 py-2">
+              <td colSpan={interpFields.length + 3} className="border border-gray-200 px-3 py-2">
                 <div className="flex items-center gap-2">
                   <Input placeholder="Add language exception" value={newLang} onChange={e => setNewLang(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && addLang()} className="h-7 text-xs w-48" />

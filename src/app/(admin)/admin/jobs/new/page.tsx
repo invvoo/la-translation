@@ -97,7 +97,7 @@ export default function NewJobPage() {
             {(['translation', 'interpretation', 'equipment_rental', 'notary'] as JobType[]).map((t) => (
               <button key={t} type="button"
                 onClick={() => setJobType(t)}
-                className={`px-4 py-2 rounded-lg border text-sm transition-colors ${jobType === t ? 'bg-[#1a1a2e] text-white border-[#1a1a2e]' : 'border-gray-200 hover:border-gray-400'}`}>
+                className={`px-4 py-2 rounded-lg border text-sm transition-colors ${jobType === t ? 'bg-[#1a1a2e] text-white border-[#1a1a2e]' : 'border-gray-200 text-gray-700 hover:border-gray-400'}`}>
                 {t.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
               </button>
             ))}
@@ -106,7 +106,7 @@ export default function NewJobPage() {
 
         {showTranslationNote && (
           <div className="bg-blue-50 rounded-lg px-4 py-3 text-sm text-blue-700">
-            For translation translation_jobs with document upload, use the <Link href="/translation" target="_blank" className="underline font-medium">public request form</Link> or upload manually after creating this record.
+            For translation jobs with document upload, use the <Link href="/translation" target="_blank" className="underline font-medium">public request form</Link> or upload manually after creating this record.
           </div>
         )}
 
