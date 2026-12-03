@@ -40,7 +40,7 @@ function InviteForm({ onInvited }: { onInvited: () => void }) {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch('/api/admin/translation_employees', {
+      const res = await fetch('/api/admin/employees', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, full_name: fullName, role }),
@@ -130,7 +130,7 @@ export default function TeamPage() {
 
   async function load() {
     setLoading(true)
-    const res = await fetch('/api/admin/translation_employees')
+    const res = await fetch('/api/admin/employees')
     if (res.ok) setEmployees(await res.json())
     setLoading(false)
   }
