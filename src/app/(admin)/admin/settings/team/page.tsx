@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Loader2, Plus, Mail, Check, UserCheck, UserX } from 'lucide-react'
+import { Loader2, Plus, Mail, Check, UserCheck, UserX, Trash2 } from 'lucide-react'
 
 type Employee = {
   id: string
@@ -127,12 +127,22 @@ function InviteForm({ onInvited }: { onInvited: () => void }) {
 export default function TeamPage() {
   const [translation_employees, setEmployees] = useState<Employee[]>([])
   const [loading, setLoading] = useState(true)
+  const [removing, setRemoving] = useState<string | null>(null)
 
   async function load() {
     setLoading(true)
     const res = await fetch('/api/admin/employees')
     if (res.ok) setEmployees(await res.json())
     setLoading(false)
+  }
+
+  async function purge(emp: Employee) {
+    if (!confirm(`Remove ${emp.full_name} (${emp.email ?? emp.id}) from auth entirely? This lets you re-invite them.`)) return
+    setRemoving(emp.id)
+    const res = await fetch(`/api/admin/employees/${emp.id}?purge=true`, { method: 'DELETE' })
+    setRemoving(null)
+    if (res.ok) load()
+    else alert((await res.json()).error ?? 'Failed to remove')
   }
 
   useEffect(() => { load() }, [])
@@ -163,12 +173,13 @@ export default function TeamPage() {
                 <th className="px-4 py-3 text-left font-medium text-gray-600">Email</th>
                 <th className="px-4 py-3 text-left font-medium text-gray-600">Role</th>
                 <th className="px-4 py-3 text-left font-medium text-gray-600">Status</th>
+                <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody>
               {translation_employees.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-gray-400 text-sm">
+                  <td colSpan={5} className="px-4 py-8 text-center text-gray-400 text-sm">
                     No team members yet
                   </td>
                 </tr>
@@ -194,6 +205,16 @@ export default function TeamPage() {
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge isActive={emp.is_active} />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        onClick={() => purge(emp)}
+                        disabled={removing === emp.id}
+                        title="Remove from auth (allows re-invite)"
+                        className="text-gray-300 hover:text-red-500 transition-colors disabled:opacity-50"
+                      >
+                        {removing === emp.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                      </button>
                     </td>
                   </tr>
                 ))

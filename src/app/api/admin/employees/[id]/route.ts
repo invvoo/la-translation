@@ -50,7 +50,7 @@ export async function PATCH(req: NextRequest, { params }: Props) {
   return NextResponse.json({ ok: true })
 }
 
-export async function DELETE(_req: NextRequest, { params }: Props) {
+export async function DELETE(req: NextRequest, { params }: Props) {
   const { id } = await params
 
   const supabase = await createClient()
@@ -59,7 +59,19 @@ export async function DELETE(_req: NextRequest, { params }: Props) {
   if (user.id === id) return NextResponse.json({ error: 'Cannot remove yourself' }, { status: 400 })
 
   const service = createServiceClient()
-  // Hard delete breaks the job_status_history FK — deactivate instead
+
+  // ?purge=true: fully remove from auth + employees table (for bad/stuck invites)
+  const purge = new URL(req.url).searchParams.get('purge') === 'true'
+  if (purge) {
+    await service.from('translation_employees').delete().eq('id', id)
+    const { error: authError } = await (service.auth.admin as any).deleteUser(id)
+    if (authError && !authError.message?.includes('not found')) {
+      return NextResponse.json({ error: authError.message }, { status: 500 })
+    }
+    return NextResponse.json({ ok: true })
+  }
+
+  // Default: deactivate only (preserves job history FKs)
   const { error } = await service.from('translation_employees').update({ is_active: false } as any).eq('id', id)
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
