@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 import {
   LayoutDashboard, Briefcase, Users, Languages, Package,
   Receipt, Settings, LogOut, Globe, Menu, X, UsersRound,
-  ClipboardList, DollarSign, BookOpen,
+  ClipboardList, DollarSign, BookOpen, BarChart3,
 } from 'lucide-react'
 
 const navItems = [
@@ -18,6 +18,7 @@ const navItems = [
   { href: '/admin/translators',    label: 'Translators',        icon: Languages       },
   { href: '/admin/equipment',      label: 'Equipment',          icon: Package         },
   { href: '/admin/invoices',       label: 'Invoices / Payouts', icon: Receipt         },
+  { href: '/admin/scorecard',      label: 'Scorecard',          icon: BarChart3       },
   { href: '/admin/pricing',        label: 'Pricing & Services', icon: DollarSign      },
   { href: '/admin/setup',          label: 'Business Setup',     icon: ClipboardList   },
   { href: '/admin/roles',          label: 'Roles',              icon: BookOpen        },
