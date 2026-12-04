@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
@@ -28,6 +28,20 @@ const navItems = [
 function NavContent({ onNav }: { onNav?: () => void }) {
   const pathname = usePathname()
   const router = useRouter()
+  const [currentUser, setCurrentUser] = useState<{ name: string; email: string } | null>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return
+      const { data: emp } = await supabase
+        .from('translation_employees')
+        .select('full_name')
+        .eq('id', user.id)
+        .maybeSingle()
+      setCurrentUser({ name: emp?.full_name ?? user.email ?? 'Unknown', email: user.email ?? '' })
+    })
+  }, [])
 
   async function handleSignOut() {
     const supabase = createClient()
@@ -68,7 +82,18 @@ function NavContent({ onNav }: { onNav?: () => void }) {
         })}
       </nav>
 
-      <div className="px-3 py-4 border-t border-white/10">
+      <div className="px-3 py-4 border-t border-white/10 space-y-1">
+        {currentUser && (
+          <div className="flex items-center gap-2.5 px-3 py-2 rounded-md bg-white/5 mb-2">
+            <div className="h-7 w-7 rounded-full bg-blue-400/30 text-blue-200 flex items-center justify-center text-xs font-semibold flex-shrink-0">
+              {currentUser.name.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-white truncate">{currentUser.name}</p>
+              <p className="text-[11px] text-white/50 truncate">{currentUser.email}</p>
+            </div>
+          </div>
+        )}
         <button
           onClick={handleSignOut}
           className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors"
