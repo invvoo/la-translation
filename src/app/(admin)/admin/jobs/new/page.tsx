@@ -48,7 +48,7 @@ export default function NewJobPage() {
     e.preventDefault()
     setSubmitting(true)
 
-    let url = `/api/translation_jobs/${jobType.replace('_', '-')}`
+    let url = `/api/jobs/${jobType.replace('_', '-')}`
     let body: any = { clientName, clientEmail, clientPhone: clientPhone || undefined, clientNotes: notes || undefined }
 
     if (jobType === 'translation' || jobType === 'interpretation') {
@@ -130,7 +130,7 @@ export default function NewJobPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label>Source Language *</Label>
-                <select required className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
+                <select required className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
                   value={sourceLang} onChange={(e) => { setSourceLang(e.target.value); setTargetLang('') }}>
                   <option value="">Select…</option>
                   {ALL_LANGUAGES.map((lang) => <option key={lang} value={lang}>{lang}</option>)}
@@ -138,7 +138,7 @@ export default function NewJobPage() {
               </div>
               <div className="space-y-1.5">
                 <Label>Target Language *</Label>
-                <select required className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
+                <select required className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
                   value={targetLang} onChange={(e) => setTargetLang(e.target.value)}>
                   <option value="">Select…</option>
                   {ALL_LANGUAGES.filter((l) => l !== sourceLang).map((lang) => (
@@ -152,7 +152,7 @@ export default function NewJobPage() {
           {jobType === 'translation' && (
             <div className="space-y-1.5">
               <Label>Specialty *</Label>
-              <select required className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
+              <select required className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
                 value={specialtyId} onChange={(e) => setSpecialtyId(e.target.value)}>
                 <option value="">Select…</option>
                 {specialties.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -175,7 +175,7 @@ export default function NewJobPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label>Format</Label>
-                  <select className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
+                  <select className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
                     value={locationType} onChange={(e) => setLocationType(e.target.value as any)}>
                     <option value="in_person">In-Person</option>
                     <option value="phone">Phone</option>
@@ -194,7 +194,7 @@ export default function NewJobPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label>Service Type</Label>
-                <select className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
+                <select className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
                   value={notaryType} onChange={(e) => setNotaryType(e.target.value as any)}>
                   <option value="notary">Notarization Only</option>
                   <option value="apostille">Apostille Only</option>
@@ -203,7 +203,7 @@ export default function NewJobPage() {
               </div>
               <div className="space-y-1.5">
                 <Label>Delivery</Label>
-                <select className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
+                <select className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
                   value={deliveryMethod} onChange={(e) => setDeliveryMethod(e.target.value as any)}>
                   <option value="in_person">In-Person</option>
                   <option value="mail">By Mail</option>
