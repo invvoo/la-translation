@@ -13,6 +13,8 @@ import { ALL_LANGUAGES } from '@/lib/languages'
 
 type JobType = 'translation' | 'interpretation' | 'equipment_rental' | 'notary'
 
+const SELECT = 'flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]'
+
 export default function NewJobPage() {
   const router = useRouter()
   const [jobType, setJobType] = useState<JobType>('translation')
@@ -23,18 +25,25 @@ export default function NewJobPage() {
   const [clientName, setClientName] = useState('')
   const [clientEmail, setClientEmail] = useState('')
   const [clientPhone, setClientPhone] = useState('')
+  const [clientCompany, setClientCompany] = useState('')
   const [notes, setNotes] = useState('')
 
-  // Translation/interpretation
+  // Translation / interpretation languages
   const [sourceLang, setSourceLang] = useState('')
   const [targetLang, setTargetLang] = useState('')
+
+  // Translation-specific
   const [specialtyId, setSpecialtyId] = useState('')
+  const [certType, setCertType] = useState<'none' | 'general' | 'court'>('none')
+  const [wordCount, setWordCount] = useState('')
+  const [deliveryDays, setDeliveryDays] = useState('')
 
   // Interpretation
   const [scheduledAt, setScheduledAt] = useState('')
   const [durationMinutes, setDurationMinutes] = useState('60')
   const [locationType, setLocationType] = useState<'in_person' | 'phone' | 'video'>('in_person')
   const [locationDetails, setLocationDetails] = useState('')
+  const [certRequired, setCertRequired] = useState<'none' | 'court' | 'medical'>('none')
 
   // Notary
   const [notaryType, setNotaryType] = useState<'notary' | 'apostille' | 'both'>('notary')
@@ -48,18 +57,41 @@ export default function NewJobPage() {
     e.preventDefault()
     setSubmitting(true)
 
-    let url = `/api/jobs/${jobType.replace('_', '-')}`
-    let body: any = { clientName, clientEmail, clientPhone: clientPhone || undefined, clientNotes: notes || undefined }
+    const url = `/api/jobs/${jobType.replace('_', '-')}`
+    let body: any = {
+      clientName,
+      clientEmail,
+      clientPhone: clientPhone || undefined,
+      clientCompany: clientCompany || undefined,
+      clientNotes: notes || undefined,
+    }
 
     if (jobType === 'translation' || jobType === 'interpretation') {
       body = { ...body, sourceLang, targetLang }
     }
+
     if (jobType === 'translation') {
-      body = { ...body, specialtyId }
+      body = {
+        ...body,
+        specialtyId: specialtyId || undefined,
+        certificationTpe: certType !== 'none' ? certType : undefined,
+        preComputedWordCount: wordCount ? parseInt(wordCount, 10) : undefined,
+        requestedDeliveryDays: deliveryDays ? parseInt(deliveryDays, 10) : undefined,
+      }
     }
+
     if (jobType === 'interpretation') {
-      body = { ...body, scheduledAt: scheduledAt || undefined, durationMinutes: parseInt(durationMinutes, 10), locationType, locationDetails: locationDetails || undefined, interpreterNotes: notes || undefined }
+      body = {
+        ...body,
+        scheduledAt: scheduledAt || undefined,
+        durationMinutes: parseInt(durationMinutes, 10),
+        locationType,
+        locationDetails: locationDetails || undefined,
+        interpreterNotes: notes || undefined,
+        interpretationCertRequired: certRequired,
+      }
     }
+
     if (jobType === 'notary') {
       body = { ...body, notaryServiceType: notaryType, deliveryMethod, notes: notes || undefined }
     }
@@ -74,13 +106,11 @@ export default function NewJobPage() {
       const data = await res.json()
       router.push(`/admin/jobs/${data.jobId}`)
     } else {
-      alert('Failed to create job.')
+      const err = await res.json().catch(() => null)
+      alert(`Failed to create job. ${err?.detail ?? err?.error ?? ''}`)
       setSubmitting(false)
     }
   }
-
-  // Note: translation translation_jobs with file upload go through the public form
-  const showTranslationNote = jobType === 'translation'
 
   return (
     <div className="p-8 max-w-2xl">
@@ -98,19 +128,20 @@ export default function NewJobPage() {
               <button key={t} type="button"
                 onClick={() => setJobType(t)}
                 className={`px-4 py-2 rounded-lg border text-sm transition-colors ${jobType === t ? 'bg-[#1a1a2e] text-white border-[#1a1a2e]' : 'border-gray-200 text-gray-700 hover:border-gray-400'}`}>
-                {t.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+                {t.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
               </button>
             ))}
           </div>
         </div>
 
-        {showTranslationNote && (
+        {jobType === 'translation' && (
           <div className="bg-blue-50 rounded-lg px-4 py-3 text-sm text-blue-700">
-            For translation jobs with document upload, use the <Link href="/translation" target="_blank" className="underline font-medium">public request form</Link> or upload manually after creating this record.
+            For jobs with a document to upload, use the <Link href="/translation" target="_blank" className="underline font-medium">public request form</Link>. Word count entered below will be used to calculate the quote.
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Client info */}
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2 space-y-1.5">
               <Label>Client Name *</Label>
@@ -124,13 +155,18 @@ export default function NewJobPage() {
               <Label>Client Phone</Label>
               <Input value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} />
             </div>
+            <div className="col-span-2 space-y-1.5">
+              <Label>Company / Organization</Label>
+              <Input value={clientCompany} onChange={(e) => setClientCompany(e.target.value)} placeholder="Optional" />
+            </div>
           </div>
 
+          {/* Languages */}
           {(jobType === 'translation' || jobType === 'interpretation') && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label>Source Language *</Label>
-                <select required className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
+                <select required className={SELECT}
                   value={sourceLang} onChange={(e) => { setSourceLang(e.target.value); setTargetLang('') }}>
                   <option value="">Select…</option>
                   {ALL_LANGUAGES.map((lang) => <option key={lang} value={lang}>{lang}</option>)}
@@ -138,7 +174,7 @@ export default function NewJobPage() {
               </div>
               <div className="space-y-1.5">
                 <Label>Target Language *</Label>
-                <select required className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
+                <select required className={SELECT}
                   value={targetLang} onChange={(e) => setTargetLang(e.target.value)}>
                   <option value="">Select…</option>
                   {ALL_LANGUAGES.filter((l) => l !== sourceLang).map((lang) => (
@@ -149,17 +185,44 @@ export default function NewJobPage() {
             </div>
           )}
 
+          {/* Translation-specific */}
           {jobType === 'translation' && (
-            <div className="space-y-1.5">
-              <Label>Specialty *</Label>
-              <select required className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
-                value={specialtyId} onChange={(e) => setSpecialtyId(e.target.value)}>
-                <option value="">Select…</option>
-                {specialties.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
-            </div>
+            <>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label>Certification</Label>
+                  <select className={SELECT} value={certType} onChange={(e) => setCertType(e.target.value as any)}>
+                    <option value="none">None / Standard</option>
+                    <option value="general">Certified (USCIS)</option>
+                    <option value="court">Court Certified</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Specialty</Label>
+                  <select className={SELECT} value={specialtyId} onChange={(e) => setSpecialtyId(e.target.value)}>
+                    <option value="">— None —</option>
+                    {specialties.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label>Word Count</Label>
+                  <Input type="number" min="0" value={wordCount} onChange={(e) => setWordCount(e.target.value)}
+                    placeholder="e.g. 500" />
+                  <p className="text-xs text-gray-400">Used to calculate quote</p>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Requested Turnaround (days)</Label>
+                  <Input type="number" min="1" max="30" value={deliveryDays} onChange={(e) => setDeliveryDays(e.target.value)}
+                    placeholder="e.g. 3" />
+                  <p className="text-xs text-gray-400">Leave blank for standard</p>
+                </div>
+              </div>
+            </>
           )}
 
+          {/* Interpretation-specific */}
           {jobType === 'interpretation' && (
             <>
               <div className="grid grid-cols-2 gap-4">
@@ -175,8 +238,7 @@ export default function NewJobPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label>Format</Label>
-                  <select className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
-                    value={locationType} onChange={(e) => setLocationType(e.target.value as any)}>
+                  <select className={SELECT} value={locationType} onChange={(e) => setLocationType(e.target.value as any)}>
                     <option value="in_person">In-Person</option>
                     <option value="phone">Phone</option>
                     <option value="video">Video</option>
@@ -187,15 +249,23 @@ export default function NewJobPage() {
                   <Input value={locationDetails} onChange={(e) => setLocationDetails(e.target.value)} placeholder="Address or meeting link" />
                 </div>
               </div>
+              <div className="space-y-1.5">
+                <Label>Certification Required</Label>
+                <select className={SELECT} value={certRequired} onChange={(e) => setCertRequired(e.target.value as any)}>
+                  <option value="none">None</option>
+                  <option value="court">Court Certified</option>
+                  <option value="medical">Medical (CCHI)</option>
+                </select>
+              </div>
             </>
           )}
 
+          {/* Notary-specific */}
           {jobType === 'notary' && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label>Service Type</Label>
-                <select className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
-                  value={notaryType} onChange={(e) => setNotaryType(e.target.value as any)}>
+                <select className={SELECT} value={notaryType} onChange={(e) => setNotaryType(e.target.value as any)}>
                   <option value="notary">Notarization Only</option>
                   <option value="apostille">Apostille Only</option>
                   <option value="both">Notarization + Apostille</option>
@@ -203,8 +273,7 @@ export default function NewJobPage() {
               </div>
               <div className="space-y-1.5">
                 <Label>Delivery</Label>
-                <select className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#1a1a2e]"
-                  value={deliveryMethod} onChange={(e) => setDeliveryMethod(e.target.value as any)}>
+                <select className={SELECT} value={deliveryMethod} onChange={(e) => setDeliveryMethod(e.target.value as any)}>
                   <option value="in_person">In-Person</option>
                   <option value="mail">By Mail</option>
                 </select>
