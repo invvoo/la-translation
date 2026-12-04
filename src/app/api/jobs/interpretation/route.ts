@@ -10,7 +10,7 @@ import { notifyAdminNewInquiry } from '@/lib/email/notify-admin'
 const schema = z.object({
   clientName: z.string().min(1),
   clientEmail: z.string().email(),
-  clientPhone: z.string().min(1, 'Phone number is required'),
+  clientPhone: z.string().optional(),
   clientCompany: z.string().optional(),
   assignmentType: z.string().optional(),
   sourceLang: z.string().min(1),

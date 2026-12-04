@@ -66,8 +66,8 @@ export default function NewJobPage() {
 
     const res = await fetch(url, {
       method: 'POST',
-      headers: jobType === 'translation' ? undefined : { 'Content-Type': 'application/json' },
-      body: jobType === 'translation' ? undefined : JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
     })
 
     if (res.ok) {

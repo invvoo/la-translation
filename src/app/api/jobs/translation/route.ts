@@ -21,14 +21,15 @@ const CERT_LABEL: Record<string, string> = {
   court: 'Court Certified',
 }
 
-// JSON schema (new form — pre-uploaded files)
+// JSON schema (new form — pre-uploaded files, or admin manual entry with no files)
 const jsonSchema = z.object({
   clientName: z.string().min(1),
   clientEmail: z.string().email(),
   clientPhone: z.string().optional(),
   clientCompany: z.string().optional(),
+  clientNotes: z.string().optional(),
   sourceLang: z.string().min(1).optional(),
-  targetLang: z.string().min(1),
+  targetLang: z.string().min(1).optional(),
   certificationTpe: z.enum(['none', 'general', 'court']).optional(),
   specialtyId: z.string().uuid().optional(),
   detectedSourceLang: z.string().optional(),
@@ -36,14 +37,11 @@ const jsonSchema = z.object({
   requestedDeliveryDays: z.coerce.number().int().min(1).max(30).optional(),
   mailingOption: z.enum(['standard', 'hard_copy']).optional(),
   mailingFedex: z.boolean().optional(),
-  // New: array of pre-uploaded Storage paths
-  storagePaths: z.array(z.object({ path: z.string().min(1), name: z.string().min(1) })).min(1),
+  // Optional: array of pre-uploaded Storage paths (omitted for admin manual entry)
+  storagePaths: z.array(z.object({ path: z.string().min(1), name: z.string().min(1) })).optional(),
   // Optional pre-computed word count from the detect endpoint (skips re-download)
   preComputedWordCount: z.coerce.number().int().min(0).optional(),
-}).refine(
-  (d) => d.sourceLang || d.detectedSourceLang,
-  { message: 'sourceLang or detectedSourceLang is required' },
-)
+})
 
 // FormData schema (admin manual-entry — single file upload through server)
 const formDataSchema = z.object({
@@ -93,8 +91,22 @@ async function handleJson(req: NextRequest) {
     mailingOption, mailingFedex,
   } = parsed.data
 
-  const effectiveSourceLang = parsed.data.sourceLang || detectedSourceLang!
+  const effectiveSourceLang = parsed.data.sourceLang || detectedSourceLang || 'Unknown'
   const supabase = createServiceClient()
+
+  // Admin manual entry: no files — create draft with no document
+  if (!storagePaths || storagePaths.length === 0) {
+    return buildAndCreateJob({
+      supabase, effectiveSourceLang, targetLang: targetLang || 'Unknown',
+      certificationTpe, specialtyId,
+      detectedSourceLang, detectedSourceLangConfidence,
+      requestedDeliveryDays, wordCount: 0,
+      primaryPath: '', primaryName: '',
+      allPaths: [],
+      clientName, clientEmail, clientPhone, clientCompany,
+      mailingOption, mailingFedex,
+    })
+  }
 
   // If the client already counted words via the detect endpoint, trust it and skip re-download
   let wordCount: number
@@ -132,7 +144,7 @@ async function handleJson(req: NextRequest) {
   } // end else (no pre-computed count)
 
   return buildAndCreateJob({
-    supabase, effectiveSourceLang, targetLang,
+    supabase, effectiveSourceLang, targetLang: targetLang || 'Unknown',
     certificationTpe, specialtyId,
     detectedSourceLang, detectedSourceLangConfidence,
     requestedDeliveryDays, wordCount,
