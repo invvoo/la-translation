@@ -3,7 +3,7 @@ import { createClient, createServiceClient } from '@/lib/supabase/server'
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXT_PUBLIC_SITE_URL ?? ''
 
-// ── GET /api/admin/employees — list all employees with their emails ────────────
+// ── GET /api/admin/employees ──────────────────────────────────────────────────
 
 export async function GET() {
   const supabase = await createClient()
@@ -19,7 +19,6 @@ export async function GET() {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
-  // Enrich with email from auth.users
   const enriched = await Promise.all(
     (employees ?? []).map(async (emp) => {
       try {
@@ -34,7 +33,7 @@ export async function GET() {
   return NextResponse.json(enriched)
 }
 
-// ── POST /api/admin/employees — invite a new admin by email ──────────────────
+// ── POST /api/admin/employees — invite a new user ─────────────────────────────
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient()
@@ -54,27 +53,38 @@ export async function POST(req: NextRequest) {
 
   const redirectTo = `${BASE_URL}/auth/callback?next=/admin`
 
-  // inviteUserByEmail sends the invite email automatically via Supabase Auth
-  const { data: inviteData, error: inviteError } = await service.auth.admin.inviteUserByEmail(email, {
-    data: { full_name: fullName },
-    redirectTo,
+  // generateLink creates the invite without sending email — we return the link
+  // so the admin can share it directly (copy/paste, text, etc.)
+  const { data: linkData, error: linkError } = await (service.auth.admin as any).generateLink({
+    type: 'invite',
+    email,
+    options: { data: { full_name: fullName }, redirectTo },
   })
 
-  if (inviteError) {
-    const errMsg: string = inviteError.message ?? ''
-    if (errMsg.toLowerCase().includes('already been registered') || errMsg.toLowerCase().includes('already exists') || errMsg.toLowerCase().includes('already invited')) {
-      return NextResponse.json({ error: 'A user with this email already exists or has already been invited.' }, { status: 409 })
+  if (linkError) {
+    const errMsg: string = linkError.message ?? ''
+    if (
+      errMsg.toLowerCase().includes('already been registered') ||
+      errMsg.toLowerCase().includes('already exists') ||
+      errMsg.toLowerCase().includes('already invited')
+    ) {
+      return NextResponse.json(
+        { error: 'A user with this email already exists or has already been invited. Use the trash icon to remove them first.' },
+        { status: 409 },
+      )
     }
-    console.error('[employees/invite] inviteUserByEmail error:', inviteError)
-    return NextResponse.json({ error: inviteError.message }, { status: 500 })
+    console.error('[employees/invite] generateLink error:', linkError)
+    return NextResponse.json({ error: linkError.message }, { status: 500 })
   }
 
-  const newUserId: string = inviteData?.user?.id
-  if (!newUserId) {
-    return NextResponse.json({ error: 'Invite sent but could not retrieve user ID' }, { status: 500 })
+  const newUserId: string = linkData?.user?.id
+  const actionLink: string = linkData?.properties?.action_link
+
+  if (!newUserId || !actionLink) {
+    return NextResponse.json({ error: 'Failed to generate invite link' }, { status: 500 })
   }
 
-  // Insert into translation_employees immediately (they'll have access as soon as they accept)
+  // Insert into translation_employees immediately
   const { error: insertError } = await service.from('translation_employees').insert({
     id: newUserId,
     full_name: fullName,
@@ -87,5 +97,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: insertError.message }, { status: 500 })
   }
 
-  return NextResponse.json({ ok: true, userId: newUserId })
+  return NextResponse.json({ ok: true, userId: newUserId, inviteLink: actionLink })
 }
