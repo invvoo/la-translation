@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, createServiceClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { JOB_TYPES, STATUS_LABELS, STATUS_COLORS } from '@/types'
 import { Badge } from '@/components/ui/badge'
@@ -25,9 +25,10 @@ interface Props {
 
 export default async function JobDetailPage({ params }: Props) {
   const { jobId } = await params
-  const supabase = await createClient()
+  const authClient = await createClient()
+  const supabase = createServiceClient()
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await authClient.auth.getUser()
 
   const [
     { data: job },
