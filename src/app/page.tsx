@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, Phone, Mail, MapPin, Clock, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, Phone, Mail, MapPin, Clock, CheckCircle2, UserCheck, Building2, ShieldCheck } from 'lucide-react'
 import { LogoImage } from '@/components/logo-image'
 
 const SERVICES = [
@@ -189,6 +189,39 @@ export default function HomePage() {
               className="inline-flex items-center gap-2 px-7 py-3.5 border border-white/30 bg-white/5 rounded-xl font-medium hover:bg-white/15 transition-colors backdrop-blur-sm">
               Book an Interpreter
             </Link>
+          </div>
+
+          {/* Trust signals */}
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
+            <div className="flex items-center gap-2.5 text-white/90">
+              <div className="flex-shrink-0 w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
+                <UserCheck className="h-4.5 w-4.5 h-[18px] w-[18px]" />
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-semibold leading-tight">Real Human Translators</p>
+                <p className="text-xs text-white/55 leading-tight">Certified professionals, never AI-only</p>
+              </div>
+            </div>
+            <div className="hidden sm:block w-px h-8 bg-white/15" />
+            <div className="flex items-center gap-2.5 text-white/90">
+              <div className="flex-shrink-0 w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
+                <Building2 className="h-[18px] w-[18px]" />
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-semibold leading-tight">Physical Office in L.A.</p>
+                <p className="text-xs text-white/55 leading-tight">2975 Wilshire Blvd, Los Angeles</p>
+              </div>
+            </div>
+            <div className="hidden sm:block w-px h-8 bg-white/15" />
+            <div className="flex items-center gap-2.5 text-white/90">
+              <div className="flex-shrink-0 w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
+                <ShieldCheck className="h-[18px] w-[18px]" />
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-semibold leading-tight">USCIS &amp; Court Accepted</p>
+                <p className="text-xs text-white/55 leading-tight">Certified, notarized &amp; sealed</p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
