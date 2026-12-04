@@ -39,7 +39,7 @@ export default async function JobDetailPage({ params }: Props) {
     { data: interpreterBids },
     { data: translatorBids },
   ] = await Promise.all([
-    (supabase as any).from('translation_jobs').select('*, translation_clients(*), translation_translators:assigned_translator_id(*), translation_specialty_multipliers:specialty_id(name), handler:translation_employees!jobs_handled_by_fkey(id, full_name), reviewer:translation_employees!jobs_reviewer_id_fkey(id, full_name)').eq('id', jobId).single(),
+    (supabase as any).from('translation_jobs').select('*, translation_clients(*), translation_translators:assigned_translator_id(*), translation_specialty_multipliers:specialty_id(name), handler:translation_employees!handled_by(id, full_name), reviewer:translation_employees!reviewer_id(id, full_name)').eq('id', jobId).single(),
     supabase.from('translation_job_status_history').select('*').eq('job_id', jobId).order('created_at', { ascending: false }),
     supabase.from('translation_translator_invoices').select('*').eq('job_id', jobId).maybeSingle(),
     user ? supabase.from('translation_employees').select('id, full_name').eq('id', user.id).maybeSingle() : Promise.resolve({ data: null }),
