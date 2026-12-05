@@ -404,11 +404,11 @@ function Card({ title, icon: Icon, children, action }: { title: string; icon: an
   )
 }
 
-function SummaryRow({ label, value, sub, highlight, bold, color }: { label: string; value: string; sub?: string; highlight?: boolean; bold?: boolean; color?: string }) {
+function SummaryRow({ label, value, sub, highlight, bold, color }: { label: string; value: string; sub?: string | boolean; highlight?: boolean; bold?: boolean; color?: string }) {
   return (
     <tr className={highlight ? 'bg-gray-50' : ''}>
       <td className={`py-2 text-gray-${highlight ? '700' : '500'} ${highlight ? 'font-medium' : ''}`}>{label}
-        {sub && <span className="ml-2 text-xs text-gray-400 font-normal">({sub})</span>}
+        {typeof sub === 'string' && <span className="ml-2 text-xs text-gray-400 font-normal">({sub})</span>}
       </td>
       <td className={`py-2 text-right ${bold ? 'font-bold text-lg' : 'font-medium'} ${color === 'green' ? 'text-green-700' : color === 'red' ? 'text-red-600' : 'text-gray-900'}`}>
         {value}
