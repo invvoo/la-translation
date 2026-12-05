@@ -25,21 +25,21 @@ export async function GET(req: NextRequest) {
     { data: employees },
     { data: expensesRow },
   ] = await Promise.all([
-    supabase
+    (supabase as any)
       .from('translation_jobs')
       .select('id, job_type, quote_amount, quote_adjusted_amount, client_id, handled_by, translation_clients!client_id(contact_name, company_name)')
       .in('status', REVENUE_STATUSES)
       .gte('created_at', start)
       .lt('created_at', end),
 
-    supabase
+    (supabase as any)
       .from('translation_jobs')
       .select('id, job_type, quote_amount, quote_adjusted_amount, status')
       .in('status', RECEIVABLE_STATUSES)
       .gte('created_at', start)
       .lt('created_at', end),
 
-    supabase
+    (supabase as any)
       .from('translation_translator_invoices')
       .select('id, amount, status, job_id, translation_jobs!job_id(job_type)')
       .gte('created_at', start)
