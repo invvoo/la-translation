@@ -80,11 +80,11 @@ export async function GET(req: NextRequest) {
   const totalRevenue = Object.values(byService).reduce((s, v) => s + v.amount, 0)
 
   // ── COGS (translator invoices for revenue-generating jobs) ───────────────
-  const paidJobIds = new Set((revenueJobs ?? []).map((j) => j.id))
+  const paidJobIds = new Set((revenueJobs ?? []).map((j: any) => j.id as string))
   const cogsByService: Record<string, number> = {}
   let totalCogs = 0
-  for (const p of payables ?? []) {
-    const jobType = (p.translation_jobs as any)?.job_type ?? 'unknown'
+  for (const p of (payables ?? []) as any[]) {
+    const jobType = p.translation_jobs?.job_type ?? 'unknown'
     const amt = Number(p.amount ?? 0)
     if (paidJobIds.has(p.job_id)) {
       cogsByService[jobType] = (cogsByService[jobType] ?? 0) + amt
@@ -93,11 +93,11 @@ export async function GET(req: NextRequest) {
   }
 
   // ── Receivables (jobs not yet paid) ────────────────────────────────────
-  const totalReceivable = (receivableJobs ?? []).reduce((s, j) => s + getAmount(j), 0)
+  const totalReceivable = ((receivableJobs ?? []) as any[]).reduce((s: number, j: any) => s + getAmount(j), 0)
 
   // ── Outstanding payables (vendor invoices unpaid) ───────────────────────
-  const unpaidPayables = (payables ?? []).filter((p) => ['submitted', 'approved', 'queued'].includes(p.status))
-  const totalPayable = unpaidPayables.reduce((s, p) => s + Number(p.amount ?? 0), 0)
+  const unpaidPayables = ((payables ?? []) as any[]).filter((p: any) => ['submitted', 'approved', 'queued'].includes(p.status))
+  const totalPayable = unpaidPayables.reduce((s: number, p: any) => s + Number(p.amount ?? 0), 0)
 
   // ── Employee productivity ─────────────────────────────────────────────
   const empMap: Record<string, { name: string; jobs: number; revenue: number }> = {}
